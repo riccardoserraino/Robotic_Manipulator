@@ -7,9 +7,9 @@ Start:
 --the PC answers with ONE number (the command code, see Teleop_Gesti).
 --The PC checks the position against the working region (src/safety_region.py) and answers
 --stop near the border. GetCurCPos only READS the position, it does not move the robot.
---the number is written in t_p.I_CMD, which Teleop_Gesti reads
+--the number is written in P:I_CMD, which Teleop_Gesti reads
 --timeout or invalid answer gives 0, so the robot stops
---t_p.I_CommState  0 connecting, 1 connected, -1 connection error
+--P:I_CommState  0 connecting, 1 connected, -1 connection error
 --On quit (8) or on a connection error it sets TELEOP to 0 and closes the socket.
 SocketCreate{socketName=t_p.Com_PC,IP=t_p.S_PC_IP.value,Port=t_p.I_PC_PORT.value,Ret=t_p.I_SockRet}
 IF t_p.I_SockRet.value == 0 THEN

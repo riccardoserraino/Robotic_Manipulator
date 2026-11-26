@@ -5,7 +5,7 @@
 6={}
 7={}
 8={}
-9={}
+9={Teleop|I_CMD,}
 10={}
 11={}
 12={}
@@ -23,7 +23,7 @@
 24={|GL|Gripper,}
 25={}
 26={}
-27={|GL|TARGET,|GL|pose_home,}
+27={|GL|TARGET = G,}
 28={}
 29={Teleop|@Teleop_Comm,}
 30={Teleop|I_CommState,}

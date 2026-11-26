@@ -11,14 +11,13 @@ t_p.R_STEP.value = 20.0
 --3 WRIST JOG. Step in degrees per cycle (bigger = faster)
 t_p.R_J5_STEP.value = 2.0
 t_p.R_J6_STEP.value = 2.0
---4 JOINT LIMITS in degrees (robot soft limits J5 -120 to 120, J6 -360 to 360).
---Used for the wrist jog AND before every Cartesian step: a Cartesian move bends J5 by itself
---to keep the tool pointing down, and past the soft limit the controller stops the program.
---J5_SING = half width of the band around J5 = 0 (J4 and J6 aligned, wrist singularity) that is
---refused. 0 = band OFF. If a Cartesian step close to J5 = 0 raises a singularity alarm, set 5..15.
+--4 JOINT LIMITS in degrees (robot range J5 -120 to 120, J6 -360 to 360).
+--A wrist step that would go past a limit is not sent.
+--J5_SING keeps J5 away from 0, where J4 and J6 align (wrist singularity):
+--J5 between -J5_SING and +J5_SING is refused, for the wrist jog AND for the Cartesian jog
 t_p.R_J5_MIN.value = -110.0
 t_p.R_J5_MAX.value = 110.0
-t_p.R_J5_SING.value = 0.0
+t_p.R_J5_SING.value = 15.0
 t_p.R_J6_MIN.value = -350.0
 t_p.R_J6_MAX.value = 350.0
 t_p.R_J5_SNEG.value = -t_p.R_J5_SING.value
