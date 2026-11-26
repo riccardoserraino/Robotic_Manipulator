@@ -39,7 +39,7 @@ import numpy as np
 
 # ==== SETTINGS (same values as Teleop_Region.erp) ========================================
 ELL_CENTRE = (300.0, 0.0, 310.0)        # R_EX_CX, R_EX_CY, R_EX_CZ
-ELL_SEMI = (375.0, 350.0, 500.0)       # R_EX_AX, R_EX_AY, R_EX_AZ  (half of 800, 500, 500)
+ELL_SEMI = (375.0, 350.0, 500.0)       # R_EX_AX, R_EX_AY, R_EX_AZ  (half of 750, 700, 1000)
 BOX_MIN = (150.0, -270.0, 30.0)        # R_BX_XMIN, R_BX_YMIN, R_BX_ZMIN
 BOX_MAX = (550.0, 270.0, 650.0)        # R_BX_XMAX, R_BX_YMAX, R_BX_ZMAX
 TOL = 30.0                             # R_TOL       extra margin around ellipsoid and box
@@ -47,7 +47,7 @@ Z_FLOOR = 30.0                         # R_Z_FLOOR   lowest TCP z (table)
 BASE_R = 150.0                         # R_BASE_R    min horizontal distance TCP - J1 axis
 #                                        manual: base body reaches 136 mm from J1 axis (Fig 3-3)
 #                                        -> BASE_R = 136 + half gripper width + safety margin
-REACH_MAX = 750.0                      # R_REACH_MAX max wrist centre - J2 (robot limit 555)
+REACH_MAX = 530.0                      # R_REACH_MAX max wrist centre - J2 (robot limit 555)
 REACH_MIN = 212.0                      # R_REACH_MIN min wrist centre - J2 (robot limit 147)
 J2_Z = 350.0                           # R_J2_Z      shoulder height
 FLANGE = 80.3                          # wrist centre P -> J6 flange

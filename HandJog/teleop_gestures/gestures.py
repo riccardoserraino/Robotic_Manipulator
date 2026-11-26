@@ -28,6 +28,11 @@ works at any distance from the camera):
 Standalone (no robot, to practise and tune):  python gestures.py
 """
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "common"))   # shared hand_tracker.py
+
 import math
 import time
 

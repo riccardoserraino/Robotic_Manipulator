@@ -14,17 +14,17 @@ Start:
 --Ellipsoid centre and SEMI axes (half of the full axis lengths)
 t_p.R_EX_CX.value = 300.0
 t_p.R_EX_CY.value = 0.0
-t_p.R_EX_CZ.value = 350.0
-t_p.R_EX_AX.value = 400.0
-t_p.R_EX_AY.value = 400.0
-t_p.R_EX_AZ.value = 600.0
+t_p.R_EX_CZ.value = 310.0
+t_p.R_EX_AX.value = 375.0
+t_p.R_EX_AY.value = 350.0
+t_p.R_EX_AZ.value = 500.0
 --Box, min and max on each axis
 t_p.R_BX_XMIN.value = 150.0
 t_p.R_BX_XMAX.value = 550.0
-t_p.R_BX_YMIN.value = -290.0
-t_p.R_BX_YMAX.value = 290.0
+t_p.R_BX_YMIN.value = -270.0
+t_p.R_BX_YMAX.value = 270.0
 t_p.R_BX_ZMIN.value = 30.0
-t_p.R_BX_ZMAX.value = 800.0
+t_p.R_BX_ZMAX.value = 650.0
 --Tolerance, how far outside ellipsoid and box a step is still allowed
 t_p.R_TOL.value = 30.0
 --Hard limits (ER4-550 manual figure 3-3, tool 90 mm along tool z)

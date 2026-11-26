@@ -1,10 +1,19 @@
-# HandJog - Hand-gesture teleoperation of the Estun ER4-550
+# HandJog - Hand teleoperation of the Estun ER4-550
+
+Two teleoperation modes, both with a normal webcam + Google MediaPipe:
+
+| Mode | What the hand does | Run | Estun workspace | Docs |
+|---|---|---|---|---|
+| **Gestures** (jog) | gestures = step commands (+X, -Y, J5, gripper...) | `teleop_gestures/teleop_hands.py` | `workspaces/handjog/` | this file |
+| **Position XYZ** | wrist position on the image = TCP x y, hand size = z, pinch = gripper | `teleop_position/teleop_position3.py` | `workspaces/handjog_pos3/` | [teleop_position/README.md](teleop_position/README.md), [docs/Guida_Teleop_XYZ.pdf](docs/Guida_Teleop_XYZ.pdf) |
+
+## Gestures mode
 
 A normal webcam + Google MediaPipe recognise hand gestures on the PC; the robot asks the PC
 for the current command about every 200 ms and makes one small step.
 
 ```
-PC (Python)                                      Robot (Estun, workspace handjog_v2)
+PC (Python)                                      Robot (Estun, workspace handjog)   
 webcam -> hand_tracker -> gestures               Teleop_Gesti  (motion, load + Start this)
        -> robot_server (port 9500) <--- "REQ" --- Teleop_Comm   (socket, started by Teleop_Gesti)
                                    ---  "3"  --->      |
@@ -13,34 +22,50 @@ webcam -> hand_tracker -> gestures               Teleop_Gesti  (motion, load + S
 
 ## Folder
 
+Each mode has its own folder with all its Python files; the Estun workspaces are all in `workspaces/`.
+Run the scripts from their own folder (e.g. `cd HandJog\teleop_gestures` then `python teleop_hands.py`).
+
 ```
 HandJog/
-├── README.md                   this file
-├── src/                        Python side (run from the walter venv, see the main README)
-│   ├── teleop_hands.py         RUN THIS: webcam + gestures + TCP server towards the robot
+├── README.md                   this file (gestures mode + overview)
+├── docs/
+│   └── Guida_Teleop_XYZ.pdf    position mode: full pipeline and trajectory segmentation (Italian)
+├── common/                     shared by both modes
 │   ├── hand_tracker.py         webcam + MediaPipe, the only file using MediaPipe
 │   │                           (python hand_tracker.py = demo, check the Right/Left label)
+│   └── models/
+│       └── hand_landmarker.task   MediaPipe pre-trained hand model (do not delete)
+├── teleop_gestures/            GESTURES mode  -> workspaces/handjog
+│   ├── teleop_hands.py         RUN THIS: webcam + gestures + TCP server towards the robot
 │   ├── gestures.py             gesture rules for both hands + Stabilizer
 │   │                           (python gestures.py = practice mode, no robot)
 │   ├── robot_server.py         TCP server on port 9500 and the command-code table (COMMANDS)
 │   ├── keyboard_teleop.py      drive the robot from the keyboard, no webcam (Windows only)
-│   ├── fake_robot.py           pretends to be the robot: test the Python side without Estun
-│   ├── plot_region.py          draws robot, tool frame at home and the working region,
-│   │                           and checks your target points (same numbers as Teleop_Region)
-│   └── models/
-│       └── hand_landmarker.task   MediaPipe pre-trained hand model (do not delete)
-└── handjog_v2/                 Estun workspace, import handjog_v2.ers
-    ├── handjog_v2.ers          workspace file
-    └── Project/
-        ├── _global.erd         global variables (pose_home, TARGET, Gripper)
-        └── Teleop.er/          the teleoperation project
-            ├── Teleop_Gesti.erp    MOTION PROGRAM, load this one and press Start.
-            │                       SETTINGS at the top: PC IP, port, step sizes, J5/J6 limits
-            ├── Teleop_Comm.erp     socket program, started by Teleop_Gesti with RUN
-            │                       (never start it by hand): REQ -> number -> I_CMD
-            ├── Teleop_Region.erp   working region: ellipsoid + box + tolerance + hard limits,
-            │                       called with CALL before every Cartesian step. SETTINGS at the top
-            └── prjglobal.erd       project variables (English names, one per setting)
+│   └── plot_region.py          draws robot, tool frame at home and the working region,
+│                               and checks your target points (same numbers as Teleop_Region)
+├── teleop_position/            POSITION mode XYZ  -> workspaces/handjog_pos3
+│   ├── README.md               protocol, settings, test procedure
+│   ├── teleop_position3.py     RUN THIS: wrist -> x y, palm size -> z, pinch -> gripper
+│   ├── hand_position.py        x y mapping, One Euro filter, pinch, work rectangle
+│   ├── hand_depth.py           z from the palm size, calibration (keys N / F)
+│   ├── pos_server3.py          TCP server on port 9503 (answers x;y;z;v;g;id, logs to CSV)
+│   └── fake_robot_pos3.py      simulated robot: test the Python side without Estun
+└── workspaces/                 Estun workspaces (Import Workspace -> the .ers file)
+    ├── handjog/                gestures mode, handjog.ers
+    │   └── Project/
+    │       ├── _global.erd     global variables (pose_home, TARGET, Gripper)
+    │       └── Teleop.er/
+    │           ├── Teleop_Gesti.erp    MOTION PROGRAM, load this one and press Start.
+    │           │                       SETTINGS at the top: PC IP, port, step sizes, J5/J6 limits
+    │           ├── Teleop_Comm.erp     socket program, started by Teleop_Gesti with RUN
+    │           │                       (never start it by hand): REQ -> number -> I_CMD
+    │           ├── Teleop_Region.erp   working region: ellipsoid + box + tolerance + hard limits,
+    │           │                       called with CALL before every Cartesian step. SETTINGS at the top
+    │           └── prjglobal.erd       project variables (English names, one per setting)
+    └── handjog_pos3/           position mode, HandJogPos3.ers
+        └── Project/TeleopPos3.er/
+            ├── Teleop_Pos3.erp         MOTION PROGRAM (segmentation, MovL + WaitFinish), load + Start
+            └── Teleop_CommPos3.erp     socket program, started by Teleop_Pos3 with RUN
 ```
 Every Python file and every Estun program has its **SETTINGS block at the top**.
 Files ending in `.mk`, `.var`, the `VarC` / `VarE` folders and the empty `.erd` files are
@@ -63,7 +88,7 @@ Move as in front of a mirror. If both hands give a command the right hand wins.
 
 Keys in the video window: **Q** quit (robot goes home), **O / C** open / close gripper.
 
-**Left / right hand check (do it once):** run `python hand_tracker.py`, raise only your RIGHT
+**Left / right hand check (do it once):** run `python common/hand_tracker.py`, raise only your RIGHT
 hand: the label must say `Right`. If it says `Left`, set `SWAP_HANDEDNESS = True` at the top of
 `hand_tracker.py`. (`cv2.flip` only mirrors the picture so the window feels like a mirror; the
 Right/Left label comes from the model, so the fix is this flag, not removing the flip: removing
@@ -73,10 +98,10 @@ it would also reverse every left/right command.)
 ## 1. Two ways to run it
 
 ### A. Estun simulation (virtual controller, no real robot)
-1. Estun Editor -> import `handjog_v2/handjog_v2.ers` -> **Connect -> Virtual controller -> ER4-550**.
+1. Estun Editor -> import `workspaces/handjog/handjog.ers` -> **Connect -> Virtual controller -> ER4-550**.
 2. Right-click the workspace -> **Download**.
 3. `Teleop_Gesti.erp`, SETTINGS: `t_p.S_PC_IP.value = "127.0.0.1"`.
-4. Start the Python side **first**: `python teleop_hands.py` (or `keyboard_teleop.py`).
+4. Start the Python side **first**, from `teleop_gestures/`: `python teleop_hands.py` (or `keyboard_teleop.py`).
 5. Load `Teleop.er / Teleop_Gesti` -> Enable -> Start. The pendant shows *TELEOP CONNECTED TO PC*.
 
 ### B. Real robot
@@ -115,7 +140,17 @@ within ±`R_J5_SING` (15°) of zero, the wrist singularity; J6 between `R_J6_MIN
 (±350). A refused joint step prints `J LIMIT J5 .. J6 ..`. Joint steps are not checked against
 the region.
 
-**Before using new numbers:** set the same values in `src/plot_region.py` and run it. Your
+**Before using new numbers:** set the same values in `teleop_gestures/plot_region.py` and run it. Your
 points must come out ALLOWED (dark green in the plot). Then copy them into `Teleop_Region.erp`,
 compile and Download. On the real robot a pendant WorkArea slightly larger than this region is
 a good extra safety net (it stops with alarm 6181 if the TCP ever leaves it).
+
+## 3. Position mode XYZ
+
+See [teleop_position/README.md](teleop_position/README.md) for settings and the test procedure, and
+[docs/Guida_Teleop_XYZ.pdf](docs/Guida_Teleop_XYZ.pdf) for the full pipeline (camera -> MediaPipe ->
+mm -> TCP -> Estun segmentation) and why the segments are planned with a fixed duration of 0.2 s.
+
+Quick start (virtual controller): import `workspaces/handjog_pos3/HandJogPos3.ers`, Download,
+`python teleop_position3.py` from `teleop_position/`, then load and Start `Teleop_Pos3`.
+Without Estun: `python teleop_position3.py` and `python fake_robot_pos3.py` in two terminals.

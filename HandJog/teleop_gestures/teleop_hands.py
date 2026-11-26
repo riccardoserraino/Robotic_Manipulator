@@ -15,6 +15,11 @@ Keys in the video window
     O / C    open / close the gripper once (backup for the gestures)
 """
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "common"))   # shared hand_tracker.py
+
 import threading
 import time
 

@@ -30,7 +30,7 @@ runs in one small virtual environment called **`walterai`**, created by `setup.b
 3. **Use it**
    ```bat
    .\walterai\Scripts\activate
-   python HandJog\src\hand_tracker.py
+   python HandJog\common\hand_tracker.py
    ```
    The prompt starts with `(walterai)` when it is active; `deactivate` to leave it.
    In VS Code, open the `ws` folder: `.vscode/settings.json` already selects
@@ -45,18 +45,21 @@ Note: If Windows blocks the activation in PowerShell (*"running scripts is disab
 
 ```
 ws/
-├── README.md                  
+├── README.md
 ├── setup.bat                  creates the walterai venv and installs requirements.txt
 ├── requirements.txt           Python packages for the whole project
 ├── PickAndPlace/              PHASE 1
-│   ├── README.md              
-│   ├── CheckPresence.scsln    
-│   ├── fake_cam.py            
-│   └── pickandplace/          
+│   ├── README.md
+│   ├── CheckPresence.scsln    vision solution (SCMVS)
+│   ├── fake_cam.py            simulated camera
+│   └── pickandplace/          Estun workspace
 └── HandJog/                   PHASE 2
-    ├── README.md              
-    ├── teleop_v1/             
-    └── src/                   
+    ├── README.md              both teleoperation modes
+    ├── docs/                  guides (PDF)
+    ├── common/                hand_tracker.py + MediaPipe model (shared)
+    ├── teleop_gestures/       Python, gestures mode
+    ├── teleop_position/       Python, position mode XYZ
+    └── workspaces/            Estun workspaces (handjog, handjog_pos3)
 ```
 
 Each phase folder is self-contained: everything you need for it is inside, and its README
@@ -68,8 +71,10 @@ one by one, rotates them and inserts them into the matching holes.
 See [PickAndPlace](PickAndPlace/README.md).
 
 ## Phase 2 - Teleoperation with the hands
-Step 1 (HandJog): the right hand jogs the tool in X/Y/Z, the left hand moves the wrist
+Step 1, gestures: the right hand jogs the tool in X/Y/Z, the left hand moves the wrist
 (J5, J6) and opens/closes the gripper, all through a normal webcam and MediaPipe.
+Step 2, position XYZ: the wrist position on the image sets the TCP x y, the apparent hand size
+sets z and a thumb-index pinch closes the gripper; robot speed follows the hand speed.
 See [HandJog](HandJog/README.md).
 
 

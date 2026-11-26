@@ -1,0 +1,217 @@
+Start:
+--TELEOP POSITION v3 (XYZ) - MOTION PROGRAM. Load THIS program and press Start (after teleop_position3.py).
+--Same program as Teleop_Pos2 of HandJogPos2 (TSEG 0.2, WaitFinish 5, OnParameter gripper, RELATIVE zone)
+--with ONE addition: z is no longer fixed. The PC sends x;y;z;v;g;id and the step is planned in 3D.
+--What changes compared to Teleop_Pos2
+--1) R_Z / R_PZ: z of the point sent by the PC (from the apparent size of the hand)
+--2) z clamped to R_BX_ZMIN..R_BX_ZMAX (SAME numbers as Z_MIN_MM / Z_MAX_MM in hand_depth.py)
+--3) step length L = sqrt(DX*DX + DY*DY + DZ*DZ), cut to R_LMAX along the 3D line
+--4) TARGET.z = R_Z. Orientation stays the one of pose_home.
+--Same rule as before: WaitFinish RIGHT after MovL, nothing in between.
+--SETTINGS (change here)
+--IP of the PC running Python. Virtual controller "127.0.0.1", real robot = PC IP on the robot network
+t_p.S_PC_IP.value = "127.0.0.1"
+t_p.I_PC_PORT.value = 9503
+--Planned duration of one step in s
+t_p.R_TSEG.value = 0.2
+--Speed mode: 0 = step length / R_TSEG, 1 = hand speed from the PC x R_VGAIN
+t_p.I_VMODE.value = 0
+t_p.R_VGAIN.value = 1.0
+--Speed limits in mm/s (the pendant override scales them too)
+t_p.R_VMIN.value = 20.0
+t_p.R_VMAX.value = 250.0
+--Speed of the FIRST move, from home to the first point of the hand, mm/s
+t_p.R_VSTART.value = 50.0
+t_p.R_ORI_VEL.value = 30.0
+--Dead band in mm (3D): points closer than this to the current target are ignored
+t_p.R_DEAD.value = 2.0
+--Blending in percent of the step length, keep it below 50
+t_p.R_ZONE_PER.value = 40.0
+--1 = constant speed inside the blending zone, 0 = normal
+t_p.I_VCONST.value = 0
+--Safe box in mm. x y: SAME numbers as WORK_X_MM and WORK_Y_MM in hand_position.py
+t_p.R_BX_XMIN.value = 200.0
+t_p.R_BX_XMAX.value = 460.0
+t_p.R_BX_YMIN.value = -180.0
+t_p.R_BX_YMAX.value = 180.0
+--z: SAME numbers as Z_MIN_MM and Z_MAX_MM in hand_depth.py. Home z = 230.7.
+--ZMIN is the floor: keep it well above the table and the objects.
+t_p.R_BX_ZMIN.value = 110.0
+t_p.R_BX_ZMAX.value = 240.0
+--Missing answers in a row before Teleop_CommPos3 stops the teleoperation
+t_p.I_MAXBAD.value = 5
+--START
+t_p.V_TELE.per = 10.0
+t_p.V_TELE.tcp = t_p.R_VSTART.value
+t_p.V_TELE.ori = t_p.R_ORI_VEL.value
+t_p.Z_TELE.per = t_p.R_ZONE_PER.value
+t_p.Z_TELE.dis = 0.0
+t_p.Z_TELE.vConst = t_p.I_VCONST.value
+t_p.R_DEAD2.value = t_p.R_DEAD.value * t_p.R_DEAD.value
+t_p.R_LMAX.value = t_p.R_VMAX.value * t_p.R_TSEG.value
+t_p.I_SEQ.value = 0
+t_p.I_QUIT.value = 0
+t_p.I_NBAD.value = 0
+t_p.I_CommState.value = 0
+t_p.TELEOP.value = 1
+t_p.I_FIRST.value = 1
+t_p.I_NMOV.value = 0
+t_p.I_PIDUSED.value = 0
+--I_GRIP = value of the gripper output: 1 open, 0 closed (same as Teleop_Gesti)
+t_p.I_GRIP.value = 1
+MovJ{P=t_g.pose_home}
+SetDO{IO=t_g.Gripper,Val=1}
+Wait{T=500}
+--The target starts from home: orientation never changes, x y z follow the hand
+t_g.TARGET = t_g.pose_home
+RUN Teleop_CommPos3
+WHILE t_p.I_CommState.value == 0 DO
+    Wait{T=50}
+ENDWHILE
+--MAIN LOOP
+WHILE t_p.TELEOP.value == 1 DO
+    t_p.I_GO.value = 0
+    t_p.I_GRIPEV.value = 0
+    --1) COPY the shared values once. If Teleop_CommPos3 wrote while copying, copy again
+    t_p.I_S1.value = t_p.I_SEQ.value
+    t_p.R_X.value = t_p.R_PX.value
+    t_p.R_Y.value = t_p.R_PY.value
+    t_p.R_Z.value = t_p.R_PZ.value
+    t_p.R_V.value = t_p.R_PV.value
+    t_p.R_G.value = t_p.R_PG.value
+    t_p.R_PIDC.value = t_p.R_PID.value
+    IF t_p.I_SEQ.value == t_p.I_S1.value THEN
+        t_p.I_TMP.value = 0
+    ELSE
+        t_p.I_S1.value = t_p.I_SEQ.value
+        t_p.R_X.value = t_p.R_PX.value
+        t_p.R_Y.value = t_p.R_PY.value
+        t_p.R_Z.value = t_p.R_PZ.value
+        t_p.R_V.value = t_p.R_PV.value
+        t_p.R_G.value = t_p.R_PG.value
+        t_p.R_PIDC.value = t_p.R_PID.value
+    ENDIF
+    --2) STEP towards the latest point, only after the first valid answer (I_S1 > 0)
+    IF t_p.I_S1.value > 0 THEN
+        IF t_p.R_X.value > t_p.R_BX_XMAX.value THEN
+            t_p.R_X.value = t_p.R_BX_XMAX.value
+        ENDIF
+        IF t_p.R_X.value < t_p.R_BX_XMIN.value THEN
+            t_p.R_X.value = t_p.R_BX_XMIN.value
+        ENDIF
+        IF t_p.R_Y.value > t_p.R_BX_YMAX.value THEN
+            t_p.R_Y.value = t_p.R_BX_YMAX.value
+        ENDIF
+        IF t_p.R_Y.value < t_p.R_BX_YMIN.value THEN
+            t_p.R_Y.value = t_p.R_BX_YMIN.value
+        ENDIF
+        IF t_p.R_Z.value > t_p.R_BX_ZMAX.value THEN
+            t_p.R_Z.value = t_p.R_BX_ZMAX.value
+        ENDIF
+        IF t_p.R_Z.value < t_p.R_BX_ZMIN.value THEN
+            t_p.R_Z.value = t_p.R_BX_ZMIN.value
+        ENDIF
+        t_p.R_DX.value = t_p.R_X.value - t_g.TARGET.x
+        t_p.R_DY.value = t_p.R_Y.value - t_g.TARGET.y
+        t_p.R_DZ.value = t_p.R_Z.value - t_g.TARGET.z
+        t_p.R_L2.value = t_p.R_DX.value * t_p.R_DX.value + t_p.R_DY.value * t_p.R_DY.value + t_p.R_DZ.value * t_p.R_DZ.value
+        IF t_p.R_L2.value >= t_p.R_DEAD2.value THEN
+            t_p.I_GO.value = 1
+        ENDIF
+    ENDIF
+    --3) PREPARE THE STEP: length, cut, speed, target (all BEFORE the MovL)
+    IF t_p.I_GO.value == 1 THEN
+        t_p.R_L.value = sqrt ( t_p.R_L2.value )
+        IF t_p.I_FIRST.value == 1 THEN
+            t_p.R_T.value = t_p.R_VSTART.value
+        ELSE
+            IF t_p.R_L.value > t_p.R_LMAX.value THEN
+                t_p.R_K.value = t_p.R_LMAX.value / t_p.R_L.value
+                t_p.R_X.value = t_g.TARGET.x + t_p.R_DX.value * t_p.R_K.value
+                t_p.R_Y.value = t_g.TARGET.y + t_p.R_DY.value * t_p.R_K.value
+                t_p.R_Z.value = t_g.TARGET.z + t_p.R_DZ.value * t_p.R_K.value
+                t_p.R_L.value = t_p.R_LMAX.value
+            ENDIF
+            IF t_p.I_VMODE.value == 0 THEN
+                t_p.R_T.value = t_p.R_L.value / t_p.R_TSEG.value
+            ELSE
+                t_p.R_T.value = t_p.R_V.value * t_p.R_VGAIN.value
+            ENDIF
+            IF t_p.R_T.value < t_p.R_VMIN.value THEN
+                t_p.R_T.value = t_p.R_VMIN.value
+            ENDIF
+            IF t_p.R_T.value > t_p.R_VMAX.value THEN
+                t_p.R_T.value = t_p.R_VMAX.value
+            ENDIF
+        ENDIF
+        t_p.V_TELE.tcp = t_p.R_T.value
+        t_g.TARGET.x = t_p.R_X.value
+        t_g.TARGET.y = t_p.R_Y.value
+        t_g.TARGET.z = t_p.R_Z.value
+        t_p.I_NMOV.value = t_p.I_NMOV.value + 1
+        t_p.I_PIDUSED.value = floor ( t_p.R_PIDC.value )
+    ENDIF
+    --4) GRIPPER. I_WANT = wanted output, 1 open 0 closed. g = 9 (quit) leaves it as it is.
+    t_p.I_WANT.value = t_p.I_GRIP.value
+    IF t_p.I_S1.value > 0 THEN
+        IF t_p.R_G.value < 8.0 THEN
+            t_p.I_WANT.value = 1
+            IF t_p.R_G.value > 0.5 THEN
+                t_p.I_WANT.value = 0
+            ENDIF
+        ENDIF
+    ENDIF
+    IF t_p.I_WANT.value == t_p.I_GRIP.value THEN
+        t_p.I_TMP.value = 0
+    ELSE
+        --Robot moving (not the first move): change it with OnParameter on the next step, no stop.
+        --Otherwise the robot is still: plain SetDO now.
+        t_p.I_TMP.value = 0
+        IF t_p.I_GO.value == 1 THEN
+            IF t_p.I_FIRST.value == 0 THEN
+                t_p.I_TMP.value = 1
+            ENDIF
+        ENDIF
+        IF t_p.I_TMP.value == 1 THEN
+            t_p.I_GRIPEV.value = 2
+            IF t_p.I_WANT.value == 0 THEN
+                t_p.I_GRIPEV.value = 1
+            ENDIF
+        ELSE
+            IF t_p.I_WANT.value == 0 THEN
+                SetDO{IO=t_g.Gripper,Val=0}
+            ELSE
+                SetDO{IO=t_g.Gripper,Val=1}
+            ENDIF
+        ENDIF
+        t_p.I_GRIP.value = t_p.I_WANT.value
+    ENDIF
+    --5) THE ONLY MOTION OF THE LOOP. OnParameter and MovL + WaitFinish, nothing else in between.
+    IF t_p.I_GO.value == 1 THEN
+        t_p.I_FIRST.value = 0
+        IF t_p.I_GRIPEV.value == 1 THEN
+            OnParameter{percence=1,timeMs=0,DO="SetDO{IO=t_g.Gripper,Val=0}"}
+            MovL{P=t_g.TARGET,V=t_p.V_TELE,B="RELATIVE",C=t_p.Z_TELE}
+            WaitFinish{Percent=5}
+        ELSE
+            IF t_p.I_GRIPEV.value == 2 THEN
+                OnParameter{percence=1,timeMs=0,DO="SetDO{IO=t_g.Gripper,Val=1}"}
+                MovL{P=t_g.TARGET,V=t_p.V_TELE,B="RELATIVE",C=t_p.Z_TELE}
+                WaitFinish{Percent=5}
+            ELSE
+                MovL{P=t_g.TARGET,V=t_p.V_TELE,B="RELATIVE",C=t_p.Z_TELE}
+                WaitFinish{Percent=5}
+            ENDIF
+        ENDIF
+    ELSE
+        --6) Nothing to do: short pause, do not spin empty
+        Wait{T=10}
+    ENDIF
+ENDWHILE
+--END. Home only if the PC asked to quit. If the PC was lost the robot stays where it is.
+IF t_p.I_QUIT.value == 1 THEN
+    MovJ{P=t_g.pose_home}
+ELSE
+    SetRtInfo{msg="TELEOP STOPPED, ROBOT LEFT IN PLACE",eid=70003}
+ENDIF
+End;
