@@ -1,0 +1,1 @@
+P:I_MODE##P:I_LASTR##P:I_CMD##P:I_CommState##P:TELEOP##P:I_GRIP##G:pose_home##G:Gripper##G:TARGET##P:I_MOVE##P:I_MOVED##

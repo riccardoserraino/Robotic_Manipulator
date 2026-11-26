@@ -1,3 +1,6 @@
 # Python packages for the whole project (pick & place fake camera + MediaPipe teleop)
 # mediapipe also installs opencv-contrib-python and numpy
 mediapipe==1.2.2
+# plots of the working region (HandJog_papi/src/plot_region.py); already pulled in by mediapipe,
+# listed here so it stays installed
+matplotlib==3.11.2
