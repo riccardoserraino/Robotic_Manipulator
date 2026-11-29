@@ -1,0 +1,6 @@
+Gripper={TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,}
+Pos3_Array={TeleopPos3|Teleop_CommPos3,TeleopPos3|Teleop_CommPos3,TeleopPos3|Teleop_CommPos3,TeleopPos3|Teleop_CommPos3,TeleopPos3|Teleop_CommPos3,TeleopPos3|Teleop_CommPos3,TeleopPos3|Teleop_CommPos3,}
+Pos3_Array (6 values={TeleopPos3|Teleop_CommPos3,}
+TARGET={TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,}
+TARGET = G={TeleopPos3|Teleop_Pos3,}
+pose_home={TeleopPos3|Teleop_Pos3,TeleopPos3|Teleop_Pos3,}

@@ -11,3 +11,6 @@ __pycache__/
 !.vscode/settings.json
 # virtual environment created by setup.bat
 walterai/
+
+# other
+HandJog_papi/

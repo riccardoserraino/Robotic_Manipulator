@@ -1,10 +1,10 @@
 Start:
---INIT: approach poses, home, open gripper, connect camera, load recipe
---Fake camera on virtual controller: "127.0.0.1" | Real camera: "192.168.100.100"
---Initial state
+--==
+--Fake su controller virtuale: "127.0.0.1" | Camera reale: "192.168.100.100"
+--Stato iniziale
 t_p.N_PRESI.value = 0
 t_p.CONTINUA.value = 1
---Approach poses (same pose, higher z)
+--Pose di approccio (stessa posa, z aumentata)
 t_g.PRESA_SU_1 = t_g.PRESA_1
 t_g.PRESA_SU_1.z = t_g.PRESA_1.z + t_p.Z_APPROCCIO.value
 t_g.PRESA_SU_2 = t_g.PRESA_2
@@ -29,10 +29,10 @@ t_g.FORO_SU_5 = t_g.FORO_5
 t_g.FORO_SU_5.z = t_g.FORO_5.z + t_p.Z_APPROCCIO.value
 t_g.FORO_SU_6 = t_g.FORO_6
 t_g.FORO_SU_6.z = t_g.FORO_6.z + t_p.Z_APPROCCIO.value
---Relative offsets for going down and up
+--Offset relativi per discesa e risalita
 t_p.D_DOWN.dz = -t_p.Z_APPROCCIO.value
 t_p.D_UP.dz = t_p.Z_APPROCCIO.value
---Home and gripper open
+--Home e pinza aperta
 MovJ{P=t_g.pose_home}
 SetDO{IO=t_g.Gripper,Val=1}
 Wait{T=500}

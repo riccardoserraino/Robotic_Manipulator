@@ -1,6 +1,0 @@
-DO29={gruppo11|pick_cylinder,gruppo11|pick_cylinder,gruppo11|place_cylinder,gruppo11|place_cylinder,}
-Gripper={Teleop|Teleop_Gesti,Teleop|Teleop_Cart,Teleop|Teleop_Cart,}
-Socket0={gruppo11|cam_detection,gruppo11|cam_detection,gruppo11|cam_detection,gruppo11|cam_detection,gruppo11|cam_detection,gruppo11|cam_orientation,gruppo11|cam_orientation,gruppo11|cam_orientation,gruppo11|cam_orientation,gruppo11|cam_orientation,gruppo11|camera_setup,gruppo11|camera_setup,gruppo11|camera_setup,}
-TARGET={Teleop|Teleop_Gesti,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,Teleop|Teleop_Cart,}
-TOOL1={gruppo11|main,}
-pose_home={Teleop|Teleop_Gesti,Teleop|Teleop_Gesti,Teleop|Teleop_Gesti,}
