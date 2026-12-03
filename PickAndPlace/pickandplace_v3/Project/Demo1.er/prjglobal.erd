@@ -13,7 +13,7 @@ N={_type="INT",value=0,saveflag=false,note=""}
 N_PRESI={_type="INT",value=0,saveflag=false,note=""}
 I_ANG={_type="REAL",value=0.000000,saveflag=false,note=""}
 Z_APPROCCIO={_type="REAL",value=100.000000,saveflag=false,note=""}
-S_IP_Camera={_type="STRING",value="127.0.0.1",saveflag=false,note=""}
+S_IP_Camera={_type="STRING",value="192.168.100.100",saveflag=false,note=""}
 S_Prefisso={_type="STRING",value="",saveflag=false,note=""}
 S_RispostaVisione={_type="STRING",value="",saveflag=false,note=""}
 S_SchemeOK={_type="STRING",value="OK",saveflag=false,note=""}

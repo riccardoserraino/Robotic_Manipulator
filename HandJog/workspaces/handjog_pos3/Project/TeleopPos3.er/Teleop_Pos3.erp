@@ -36,7 +36,7 @@ t_p.R_BX_YMIN.value = -180.0
 t_p.R_BX_YMAX.value = 180.0
 --z: SAME numbers as Z_MIN_MM and Z_MAX_MM in hand_depth.py. Home z = 230.7.
 --ZMIN is the floor: keep it well above the table and the objects.
-t_p.R_BX_ZMIN.value = 110.0
+t_p.R_BX_ZMIN.value = 40.0
 t_p.R_BX_ZMAX.value = 240.0
 --Missing answers in a row before Teleop_CommPos3 stops the teleoperation
 t_p.I_MAXBAD.value = 5

@@ -42,7 +42,7 @@ import hand_position as hp
 # Z range of the robot TCP (mm, base frame). SAME numbers as R_BX_ZMIN / R_BX_ZMAX in
 # R_BX_ZMAX in Teleop_Pos3. Home z is 230.7. Z_MIN is the floor: keep it well above the table
 # and the objects. High and far, the reach check (pos_server3.limit_target) pulls x y in.
-Z_MIN_MM = 60.0            # = R_BX_ZMIN in Teleop_Pos3. With x min 200: J5 >= ~19 deg (wrist singularity
+Z_MIN_MM = 40.0            # = R_BX_ZMIN in Teleop_Pos3. With x min 200: J5 >= ~19 deg (wrist singularity
 #                            J5 = 0 is near x 200 z 40). Lower it only together with a larger x min
 Z_MAX_MM = 410.0
 # Which way: True = hand NEAR the camera -> robot LOW (Z_MIN), far -> high.
