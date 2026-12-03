@@ -1,0 +1,21 @@
+Start:
+--Camera station P_CAM -> rotation station P_ROT, cylinder placed already rotated
+--Recipe 2 answer: Dati_Array[1] = groove angle in degrees
+t_p.I_ANG.value = t_g.Dati_Array.value [ 1 ]
+t_g.P_W = t_g.P_CAM
+CALL Prendi
+--Above the rotation station (joint move)
+t_g.P_W = t_g.P_ROT
+t_g.P_W_SU = t_g.P_W
+t_g.P_W_SU.z = t_g.P_W.z + t_p.Z_APPROCCIO.value
+MovJ{P=t_g.P_W_SU}
+--Rotate the last joint by the camera angle
+t_p.D_ROT.da6 = t_p.I_ANG.value
+MovJRel{P=t_p.D_ROT}
+--Place the rotated cylinder
+MovLRel{P=t_p.D_DOWN,T="COORD",V=t_s.V30}
+Wait{T=500}
+SetDO{IO=t_g.Gripper,Val=1}
+Wait{T=500}
+MovLRel{P=t_p.D_UP,T="COORD"}
+End;

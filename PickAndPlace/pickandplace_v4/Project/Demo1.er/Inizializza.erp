@@ -1,0 +1,34 @@
+Start:
+--INIT: state, teach check, home, gripper open, connect camera
+--Fake camera on virtual controller: "127.0.0.1" | Real camera: "192.168.100.100"
+t_p.N_PRESI.value = 0
+t_p.CONTINUA.value = 1
+--Socket not open yet (Chiusura closes it only if this becomes 0)
+t_p.I_StatoCom.value = -1
+--Relative offsets for going down and up
+t_p.D_DOWN.dz = -t_p.Z_APPROCCIO.value
+t_p.D_UP.dz = t_p.Z_APPROCCIO.value
+--The two intermediate stations must be taught first (x = 0 means not taught)
+IF t_g.P_CAM.x == 0 THEN
+    SetRtInfo{msg="TEACH P_CAM FIRST",eid=70003}
+    t_p.CONTINUA.value = 0
+ENDIF
+IF t_g.P_ROT.x == 0 THEN
+    SetRtInfo{msg="TEACH P_ROT FIRST",eid=70003}
+    t_p.CONTINUA.value = 0
+ENDIF
+--Home and gripper open
+MovJ{P=t_g.P_HOME}
+SetDO{IO=t_g.Gripper,Val=1}
+Wait{T=500}
+--Open socket communication with the camera (recipes are loaded in the cycle)
+IF t_p.CONTINUA.value == 1 THEN
+    SocketCreate{socketName=t_p.Com_Visione,IP=t_p.S_IP_Camera.value,Port=t_p.I_Porta_Camera.value,Ret=t_p.I_StatoCom}
+    IF t_p.I_StatoCom.value == 0 THEN
+        SetRtInfo{msg="CAMERA CONNECTED",eid=70003}
+    ELSE
+        SetRtInfo{msg="ERROR COMMUNICATION WITH VISION",eid=70002}
+        t_p.CONTINUA.value = 0
+    ENDIF
+ENDIF
+End;

@@ -1,0 +1,30 @@
+Start:
+--Rotation station P_ROT -> final station slot N, then home
+--Prendi goes above P_ROT with the taught orientation: the joint 6 rotation is
+--undone in the air, the cylinder keeps its rotated groove
+t_g.P_W = t_g.P_ROT
+CALL Prendi
+--Final station = start station translated along -Y (not mirrored)
+IF t_p.N.value == 1 THEN
+    t_g.P_W = t_g.P_END_1
+ENDIF
+IF t_p.N.value == 2 THEN
+    t_g.P_W = t_g.P_END_2
+ENDIF
+IF t_p.N.value == 3 THEN
+    t_g.P_W = t_g.P_END_3
+ENDIF
+IF t_p.N.value == 4 THEN
+    t_g.P_W = t_g.P_END_4
+ENDIF
+IF t_p.N.value == 5 THEN
+    t_g.P_W = t_g.P_END_5
+ENDIF
+IF t_p.N.value == 6 THEN
+    t_g.P_W = t_g.P_END_6
+ENDIF
+CALL Lascia
+--Home, outside the camera field of view for the next photo
+MovJ{P=t_g.P_HOME}
+t_p.N_PRESI.value = t_p.N_PRESI.value + 1
+End;

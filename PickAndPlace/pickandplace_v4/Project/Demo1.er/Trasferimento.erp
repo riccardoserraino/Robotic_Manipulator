@@ -1,0 +1,26 @@
+Start:
+--Start station slot N -> camera station P_CAM, then home for the angle photo
+IF t_p.N.value == 1 THEN
+    t_g.P_W = t_g.P_START_1
+ENDIF
+IF t_p.N.value == 2 THEN
+    t_g.P_W = t_g.P_START_2
+ENDIF
+IF t_p.N.value == 3 THEN
+    t_g.P_W = t_g.P_START_3
+ENDIF
+IF t_p.N.value == 4 THEN
+    t_g.P_W = t_g.P_START_4
+ENDIF
+IF t_p.N.value == 5 THEN
+    t_g.P_W = t_g.P_START_5
+ENDIF
+IF t_p.N.value == 6 THEN
+    t_g.P_W = t_g.P_START_6
+ENDIF
+CALL Prendi
+t_g.P_W = t_g.P_CAM
+CALL Lascia
+--Home, outside the camera field of view
+MovJ{P=t_g.P_HOME}
+End;

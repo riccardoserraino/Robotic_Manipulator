@@ -1,0 +1,11 @@
+Start:
+--PICK at P_W: above (joint move), straight down, close, straight up
+t_g.P_W_SU = t_g.P_W
+t_g.P_W_SU.z = t_g.P_W.z + t_p.Z_APPROCCIO.value
+MovJ{P=t_g.P_W_SU}
+MovLRel{P=t_p.D_DOWN,T="COORD",V=t_s.V30}
+Wait{T=500}
+SetDO{IO=t_g.Gripper,Val=0}
+Wait{T=1000}
+MovLRel{P=t_p.D_UP,T="COORD"}
+End;

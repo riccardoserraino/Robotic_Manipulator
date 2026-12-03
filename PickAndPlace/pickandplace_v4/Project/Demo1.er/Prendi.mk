@@ -1,0 +1,1 @@
+G:P_W_SU##G:P_W##P:Z_APPROCCIO##P:D_DOWN##S:V30##G:Gripper##P:D_UP##

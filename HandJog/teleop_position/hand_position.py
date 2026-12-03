@@ -53,7 +53,9 @@ CAMERA_INDEX = 0
 
 # SAFE work rectangle in ROBOT coordinates (mm, base frame, TCP). Today = box of Teleop_Gesti.
 # Change these numbers when the working region grows (see plot_region.py).
-WORK_X_MM = (230.0, 500.0)      # x min, x max (forward, away from the base). SAME as R_BX_XMIN/XMAX
+WORK_X_MM = (200.0, 500.0)      # x min, x max (forward, away from the base). SAME as R_BX_XMIN/XMAX
+#                                 x min 200 is safe only with Z_MIN_MM >= 140 (hand_depth.py): low and
+#                                 close to the base the forearm hangs vertical = J5 = 0 (wrist singularity)
 #                                 in Teleop_Pos3. Far points are also limited by the reach check in
 #                                 pos_server3.limit_target (elbow singularity), so x 500 is reached
 #                                 only where the arm is not stretched (low and near y = 0).

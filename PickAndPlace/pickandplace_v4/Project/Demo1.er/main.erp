@@ -1,0 +1,33 @@
+Start:
+--v4: start station -> camera station (angle) -> rotation station -> final station
+--State, teach check, home, gripper open, open socket
+CALL Inizializza
+WHILE t_p.CONTINUA.value == 1 DO
+    --Recipe 1: which cylinders are in the start station (6 values 1/0)
+    t_p.I_RICETTA.value = 1
+    CALL CambiaRicetta
+    t_p.I_ATTESI.value = 6
+    CALL LeggiVisione
+    IF t_p.CONTINUA.value == 1 THEN
+        --First present slot N (N = 0 and stop if the station is empty)
+        CALL CercaCilindro
+        IF t_p.N.value > 0 THEN
+            --Start slot N -> camera station, then home (out of the camera view)
+            CALL Trasferimento
+            --Recipe 2: groove angle of the cylinder in the camera station (1 value)
+            t_p.I_RICETTA.value = 2
+            CALL CambiaRicetta
+            t_p.I_ATTESI.value = 1
+            CALL LeggiVisione
+            IF t_p.CONTINUA.value == 1 THEN
+                --Camera station -> rotation station, placed already rotated
+                CALL Orienta
+                --Rotation station -> final slot N, then home
+                CALL Inserimento
+            ENDIF
+        ENDIF
+    ENDIF
+ENDWHILE
+--Close socket
+CALL Chiusura
+End;

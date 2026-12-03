@@ -1,0 +1,1 @@
+G:P_W##G:P_ROT##P:N##G:P_END_1##G:P_END_2##G:P_END_3##G:P_END_4##G:P_END_5##G:P_END_6##G:P_HOME##P:N_PRESI##

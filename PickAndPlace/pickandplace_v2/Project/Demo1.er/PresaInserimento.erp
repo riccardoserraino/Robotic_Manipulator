@@ -1,0 +1,53 @@
+Start:
+--Select the taught pick pose of slot N (only PRESA_1..6 are taught)
+IF t_p.N.value == 1 THEN
+    t_g.W_PRESA = t_g.PRESA_1
+ENDIF
+IF t_p.N.value == 2 THEN
+    t_g.W_PRESA = t_g.PRESA_2
+ENDIF
+IF t_p.N.value == 3 THEN
+    t_g.W_PRESA = t_g.PRESA_3
+ENDIF
+IF t_p.N.value == 4 THEN
+    t_g.W_PRESA = t_g.PRESA_4
+ENDIF
+IF t_p.N.value == 5 THEN
+    t_g.W_PRESA = t_g.PRESA_5
+ENDIF
+IF t_p.N.value == 6 THEN
+    t_g.W_PRESA = t_g.PRESA_6
+ENDIF
+--Pick approach: same pose, Z_APPROCCIO higher
+t_g.W_PRESA_SU = t_g.W_PRESA
+t_g.W_PRESA_SU.z = t_g.W_PRESA.z + t_p.Z_APPROCCIO.value
+--Hole approach: pick approach shifted 162 mm along -Y (base frame)
+t_g.W_FORO_SU = t_g.W_PRESA_SU
+t_g.W_FORO_SU.y = t_g.W_PRESA_SU.y - 162
+--Go above cylinder
+MovL{P=t_g.W_PRESA_SU}
+--Go down slowly in a straight line
+MovL{P=t_g.W_PRESA,V=t_s.V30}
+Wait{T=500}
+--Close gripper
+SetDO{IO=t_g.Gripper,Val=0}
+Wait{T=1000}
+--Lift the cylinder straight up
+MovL{P=t_g.W_PRESA_SU}
+--Straight line above the hole
+MovL{P=t_g.W_FORO_SU}
+--Rotate the last joint by the camera angle
+t_p.D_ROT.da6 = t_p.I_ANG.value
+MovJRel{P=t_p.D_ROT}
+--Insert the cylinder, already oriented
+MovLRel{P=t_p.D_DOWN,T="COORD",V=t_s.V30}
+Wait{T=500}
+--Release the cylinder
+SetDO{IO=t_g.Gripper,Val=1}
+Wait{T=500}
+--Go back up
+MovLRel{P=t_p.D_UP,T="COORD"}
+--Home position, outside the camera field of view
+MovL{P=t_g.pose_home}
+t_p.N_PRESI.value = t_p.N_PRESI.value + 1
+End;

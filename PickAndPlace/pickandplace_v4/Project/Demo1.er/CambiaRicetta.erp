@@ -1,0 +1,24 @@
+Start:
+--Load camera recipe I_RICETTA: 1 = CheckPresence1 (presence) | 2 = CheckPresence2 (angle)
+t_p.S_RispostaVisione.value = t_p.S_Vuota.value
+SocketResetBuf{socketName=t_p.Com_Visione}
+IF t_p.I_RICETTA.value == 1 THEN
+    SocketSendStr{socketName=t_p.Com_Visione,stringData="scheme CheckPresence1",Ret=t_p.I_StatoMess}
+ELSE
+    SocketSendStr{socketName=t_p.Com_Visione,stringData="scheme CheckPresence2",Ret=t_p.I_StatoMess}
+ENDIF
+IF t_p.I_StatoMess.value == 0 THEN
+    Wait{T=250}
+    --Camera answer to the recipe change (only printed: if the recipe is wrong
+    --the number of values read by LeggiVisione will be wrong and the cycle stops)
+    SocketReadStr{socketName=t_p.Com_Visione,StrValue=t_p.S_RispostaVisione,WTime=10000,Ret=t_p.I_StatoRisposta}
+    IF t_p.I_StatoRisposta.value == 0 THEN
+        SetRtInfo{msg=t_p.S_RispostaVisione.value,eid=70003}
+    ELSE
+        SetRtInfo{msg="NO RESPONSE FROM RECIPE CHANGE",eid=70003}
+    ENDIF
+ELSE
+    SetRtInfo{msg="ERROR WHILE SENDING RECIPE CHANGE",eid=70003}
+    t_p.CONTINUA.value = 0
+ENDIF
+End;

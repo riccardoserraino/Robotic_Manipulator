@@ -27,7 +27,7 @@ R_VMIN, R_VMAX, R_VGAIN, R_VSTART = 20.0, 250.0, 1.0, 50.0
 I_VMODE = 0
 R_DEAD = 2.0
 WF_PERCENT = 5
-BOX_X, BOX_Y, BOX_Z = (220.0, 500.0), (-180.0, 180.0), (30.0, 410.0)   # = R_BX_... in Teleop_Pos3
+BOX_X, BOX_Y, BOX_Z = (200.0, 500.0), (-180.0, 180.0), (140.0, 410.0)   # = R_BX_... in Teleop_Pos3
 START = (274.3, 14.4, 230.7)   # pose_home x, y, z
 COMM_PERIOD = 0.2              # one REQ every 200 ms, as measured on the virtual controller
 SIM_DT = 0.002

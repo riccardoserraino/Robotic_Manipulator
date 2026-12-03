@@ -1,0 +1,1 @@
+P:I_ANG##G:Dati_Array##G:P_W##G:P_CAM##G:P_ROT##G:P_W_SU##P:Z_APPROCCIO##P:D_ROT##P:D_DOWN##S:V30##G:Gripper##P:D_UP##

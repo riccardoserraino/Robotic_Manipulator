@@ -1,0 +1,19 @@
+2={}
+3={}
+4={Demo1|I_ANG,|GL|Dati_Array,}
+5={|GL|P_W = G,}
+6={Demo1|@Prendi,}
+7={}
+8={|GL|P_W = G,}
+9={|GL|P_W_SU = G,}
+10={|GL|P_W_SU,|GL|P_W,Demo1|Z_APPROCCIO,}
+11={|GL|P_W_SU,}
+12={}
+13={Demo1|D_ROT,Demo1|I_ANG,}
+14={Demo1|D_ROT,}
+15={}
+16={Demo1|D_DOWN,}
+17={}
+18={|GL|Gripper,}
+19={}
+20={Demo1|D_UP,}

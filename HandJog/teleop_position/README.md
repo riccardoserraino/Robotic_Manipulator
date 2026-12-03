@@ -18,7 +18,7 @@ Distance is proportional to 1/size, so Z is linear in 1/size between two calibra
 
 | Hand | Size | Robot z |
 |---|---|---|
-| NEAR the camera (key **N**) | big | `Z_MIN_MM` = 30 (floor, 30 mm above the table) |
+| NEAR the camera (key **N**) | big | `Z_MIN_MM` = 140 (floor) |
 | FAR from the camera (key **F**) | small | `Z_MAX_MM` = 410 |
 
 `NEAR_IS_LOW = False` in `hand_depth.py` swaps the direction. The size is filtered with a One Euro
@@ -84,9 +84,9 @@ The region is set in **Python** and clamped again in **Teleop_Pos3** (same numbe
 
 | Axis | Python | Teleop_Pos3 | Now |
 |---|---|---|---|
-| x | `WORK_X_MM` in `hand_position.py` | `R_BX_XMIN` / `R_BX_XMAX` | 220 … 500 |
+| x | `WORK_X_MM` in `hand_position.py` | `R_BX_XMIN` / `R_BX_XMAX` | 200 … 500 |
 | y | `WORK_Y_MM` in `hand_position.py` | `R_BX_YMIN` / `R_BX_YMAX` | -180 … 180 |
-| z | `Z_MIN_MM` / `Z_MAX_MM` in `hand_depth.py` | `R_BX_ZMIN` / `R_BX_ZMAX` | 30 … 410 |
+| z | `Z_MIN_MM` / `Z_MAX_MM` in `hand_depth.py` | `R_BX_ZMIN` / `R_BX_ZMAX` | 140 … 410 |
 
 **Elbow (J3) singularity check, Python** (`pos_server3.limit_target`, applied to every target).
 In this mode the tool always points down (orientation of `pose_home`), so the wrist centre is

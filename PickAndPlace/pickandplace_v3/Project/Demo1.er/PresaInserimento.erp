@@ -1,0 +1,59 @@
+Start:
+--v3: hole = pick translated along -Y (DY ~161.4 mm), NOT mirrored any more
+--Slot N -> taught PRESA_N and taught FORO_N, except 4 and 6 which are swapped
+--(1, 2, 3, 5: FORO with the same number | 4 -> FORO_6 | 6 -> FORO_4)
+IF t_p.N.value == 1 THEN
+    t_g.W_PRESA = t_g.PRESA_1
+    t_g.W_FORO_SU = t_g.FORO_1
+ENDIF
+IF t_p.N.value == 2 THEN
+    t_g.W_PRESA = t_g.PRESA_2
+    t_g.W_FORO_SU = t_g.FORO_2
+ENDIF
+IF t_p.N.value == 3 THEN
+    t_g.W_PRESA = t_g.PRESA_3
+    t_g.W_FORO_SU = t_g.FORO_3
+ENDIF
+IF t_p.N.value == 4 THEN
+    t_g.W_PRESA = t_g.PRESA_4
+    t_g.W_FORO_SU = t_g.FORO_6
+ENDIF
+IF t_p.N.value == 5 THEN
+    t_g.W_PRESA = t_g.PRESA_5
+    t_g.W_FORO_SU = t_g.FORO_5
+ENDIF
+IF t_p.N.value == 6 THEN
+    t_g.W_PRESA = t_g.PRESA_6
+    t_g.W_FORO_SU = t_g.FORO_4
+ENDIF
+--Approach poses: same pose, Z_APPROCCIO higher
+t_g.W_PRESA_SU = t_g.W_PRESA
+t_g.W_PRESA_SU.z = t_g.W_PRESA.z + t_p.Z_APPROCCIO.value
+t_g.W_FORO_SU.z = t_g.W_FORO_SU.z + t_p.Z_APPROCCIO.value
+--Home -> above the cylinder (joint move)
+MovJ{P=t_g.W_PRESA_SU}
+--Go down slowly in a straight line
+MovLRel{P=t_p.D_DOWN,T="COORD",V=t_s.V30}
+Wait{T=500}
+--Close gripper
+SetDO{IO=t_g.Gripper,Val=0}
+Wait{T=1000}
+--Lift the cylinder straight up
+MovLRel{P=t_p.D_UP,T="COORD"}
+--Straight line above the hole
+MovL{P=t_g.W_FORO_SU}
+--Rotate the last joint by the camera angle
+t_p.D_ROT.da6 = t_p.I_ANG.value
+MovJRel{P=t_p.D_ROT}
+--Insert the cylinder, already oriented
+MovLRel{P=t_p.D_DOWN,T="COORD",V=t_s.V30}
+Wait{T=500}
+--Release the cylinder
+SetDO{IO=t_g.Gripper,Val=1}
+Wait{T=500}
+--Go back up
+MovLRel{P=t_p.D_UP,T="COORD"}
+--Home position (joint move), outside the camera field of view
+MovJ{P=t_g.pose_home}
+t_p.N_PRESI.value = t_p.N_PRESI.value + 1
+End;
