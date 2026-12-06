@@ -1,0 +1,1 @@
+P:I_Ricetta##P:I_NumAttesi##P:S_RispostaVisione##P:S_Vuota##P:Com_Visione##P:I_StatoMess##P:I_StatoRisposta##P:CONTINUA##P:S_Prefisso##P:I_Risultato##P:S_SchemeOK##P:I_Lunghezza##P:S_PuntoVirgola##P:I_NumLetti##G:Dati_Array##

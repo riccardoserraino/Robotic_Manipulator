@@ -1,1 +1,0 @@
-P:S_RispostaVisione##P:S_Vuota##P:Com_Visione##P:I_RICETTA##P:I_StatoMess##P:I_StatoRisposta##P:CONTINUA##

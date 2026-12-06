@@ -1,0 +1,13 @@
+Dati_Array={Demo1|CercaCilindro,Demo1|LeggiAngolo,Demo1|LeggiVisione,}
+Gripper={Demo1|Inizializza,Demo1|PresaInserimento1,Demo1|PresaInserimento1,Demo1|PresaInserimento2,Demo1|PresaInserimento2,Demo1|PresaInserimento3,Demo1|PresaInserimento3,}
+STAZ_CAMERA={Demo1|Inizializza,}
+STAZ_ROTAZIONE={Demo1|Inizializza,}
+W_FORO={Demo1|PresaInserimento1,Demo1|PresaInserimento1,Demo1|PresaInserimento2,Demo1|PresaInserimento3,Demo1|PresaInserimento3,}
+W_FORO = G={Demo1|PresaInserimento1,}, G={Demo1|PresaInserimento2,}, G={Demo1|PresaInserimento3,}, G={Demo1|PresaInserimento3,}, G={Demo1|PresaInserimento3,}, G={Demo1|PresaInserimento3,}, G={Demo1|PresaInserimento3,}, G={Demo1|PresaInserimento3,}
+W_FORO_SU={Demo1|PresaInserimento1,Demo1|PresaInserimento1,Demo1|PresaInserimento1,Demo1|PresaInserimento2,Demo1|PresaInserimento2,Demo1|PresaInserimento3,Demo1|PresaInserimento3,Demo1|PresaInserimento3,}
+W_FORO_SU = G={Demo1|PresaInserimento1,}, G={Demo1|PresaInserimento2,}, G={Demo1|PresaInserimento3,}
+W_PRESA={Demo1|PresaInserimento1,Demo1|PresaInserimento1,Demo1|PresaInserimento2,Demo1|PresaInserimento2,Demo1|PresaInserimento3,Demo1|PresaInserimento3,}
+W_PRESA = G={Demo1|PresaInserimento1,}, G={Demo1|PresaInserimento1,}, G={Demo1|PresaInserimento1,}, G={Demo1|PresaInserimento1,}, G={Demo1|PresaInserimento1,}, G={Demo1|PresaInserimento1,}, G={Demo1|PresaInserimento2,}, G={Demo1|PresaInserimento3,}
+W_PRESA_SU={Demo1|PresaInserimento1,Demo1|PresaInserimento1,Demo1|PresaInserimento1,Demo1|PresaInserimento2,Demo1|PresaInserimento2,Demo1|PresaInserimento2,Demo1|PresaInserimento3,Demo1|PresaInserimento3,Demo1|PresaInserimento3,}
+W_PRESA_SU = G={Demo1|PresaInserimento1,}, G={Demo1|PresaInserimento2,}, G={Demo1|PresaInserimento3,}
+pose_home={Demo1|Inizializza,Demo1|PresaInserimento1,Demo1|PresaInserimento2,Demo1|PresaInserimento3,}
