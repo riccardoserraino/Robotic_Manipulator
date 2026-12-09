@@ -1,5 +1,5 @@
 Start:
---PickAndPlace v7: start slot -> camera station -> rotation station -> final hole
+--PickAndPlace v8: start slot -> camera station -> rotation station -> final hole
 --home, gripper open, open socket
 CALL Inizializza
 --if =1 keep working
@@ -18,7 +18,7 @@ WHILE t_p.CONTINUA.value == 1 DO
             CALL LeggiVisione
             IF t_p.CONTINUA.value == 1 THEN
                 --which angle
-                CALL LeggiOrientamento
+                CALL LeggiAngolo
             ENDIF
             IF t_p.CONTINUA.value == 1 THEN
                 --camera station -> rotation station, placed already rotated

@@ -1,7 +1,7 @@
 @CercaCilindro={Demo1|main,}
 @Chiusura={Demo1|main,}
 @Inizializza={Demo1|main,}
-@LeggiOrientamento={Demo1|main,}
+@LeggiAngolo={Demo1|main,}
 @LeggiVisione={Demo1|main,Demo1|main,}
 @PresaInserimento1={Demo1|main,}
 @PresaInserimento2={Demo1|main,}
