@@ -1,5 +1,5 @@
 Start:
---Select poses of N slot
+--Selezione pose dello slot N
 IF t_p.N.value == 1 THEN
     t_g.W_PRESA = t_g.PRESA_1
     t_g.W_PRESA_SU = t_g.PRESA_SU_1
@@ -30,29 +30,23 @@ IF t_p.N.value == 6 THEN
     t_g.W_PRESA_SU = t_g.PRESA_SU_6
     t_g.W_FORO_SU = t_g.FORO_SU_6
 ENDIF
---Go above cylinder
-MovJ{P=t_g.W_PRESA_SU}
---Go slow downwards
+--Presa
+MovL{P=t_g.W_PRESA_SU}
 MovL{P=t_g.W_PRESA,V=t_s.V30}
 Wait{T=500}
---Close gripper
 SetDO{IO=t_g.Gripper,Val=0}
 Wait{T=1000}
---Go above the hole
 MovL{P=t_g.W_PRESA_SU}
---Rotate last joint by the camera angle
-MovJ{P=t_g.W_FORO_SU}
+--Sopra il foro, rotazione ultimo giunto, discesa e rilascio
+MovL{P=t_g.W_FORO_SU}
 t_p.D_ROT.da6 = t_p.I_ANG.value
 MovJRel{P=t_p.D_ROT}
---Insert the cylender already oriented
 MovLRel{P=t_p.D_DOWN,T="COORD",V=t_s.V30}
 Wait{T=500}
---Release the cylinder
 SetDO{IO=t_g.Gripper,Val=1}
 Wait{T=500}
---Go above the final position
 MovLRel{P=t_p.D_UP,T="COORD"}
---Home position outisde cam FOV
-MovJ{P=t_g.pose_home}
+--Home, fuori dal campo della camera
+MovL{P=t_g.pose_home}
 t_p.N_PRESI.value = t_p.N_PRESI.value + 1
 End;

@@ -15,7 +15,7 @@ The robot is programmed and operated through the available software environment,
 
 ## Setup (once per PC)
 All the Python code of the project (fake camera of Phase 1, MediaPipe teleoperation of Phase 2)
-runs in one small virtual environment called **`walterai`**, created by `setup.bat`.
+runs in one small virtual environment called **`walterai`**, created by `setup.bat` (Windows) or `setup.sh` (Linux / macOS, see below).
 
 1. **Python 3.12 or 3.13** installed from [python.org](https://www.python.org/downloads/), with
    *"Add python.exe to PATH"* ticked. Check in a terminal: `python --version`.
@@ -39,6 +39,30 @@ runs in one small virtual environment called **`walterai`**, created by `setup.b
 Note: If Windows blocks the activation in PowerShell (*"running scripts is disabled"*), run once
 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, or use a Command Prompt terminal.
 
+### Linux / macOS (`setup.sh`)
+`setup.sh` does the same as `setup.bat`, for Linux and macOS.
+
+1. **Python 3.12 or 3.13** with the `venv` module. Check: `python3 --version`.
+   On Ubuntu/Debian you may also need `sudo apt install python3-venv`.
+2. **Run `setup.sh`** (in the repository root):
+   ```bash
+   cd <your_path/to/ws>
+   chmod +x setup.sh     # only the first time, if it is not executable yet
+   ./setup.sh
+   ```
+   As on Windows, the first run creates the `walterai` venv and installs `requirements.txt`;
+   running it again only updates the packages.
+3. **Use it**
+   ```bash
+   source walterai/bin/activate
+   python HandJog/src/hand_tracker.py
+   ```
+   `deactivate` to leave it.
+
+Note: the venv is tied to the OS that created it (`walterai\Scripts` on Windows,
+`walterai/bin` on Linux/macOS): don't copy the `walterai` folder between PCs, run the
+setup script again on each one.
+
 
 ---
 ## Repository map
@@ -47,6 +71,7 @@ Note: If Windows blocks the activation in PowerShell (*"running scripts is disab
 ws/
 ├── README.md                  
 ├── setup.bat                  creates the walterai venv and installs requirements.txt
+├── setup.sh                   same as setup.bat, for Linux / macOS
 ├── requirements.txt           Python packages for the whole project
 ├── PickAndPlace/              PHASE 1
 │   ├── README.md              

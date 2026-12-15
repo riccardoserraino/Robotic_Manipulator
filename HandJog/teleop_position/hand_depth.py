@@ -170,7 +170,7 @@ class DepthZ:
         self.aspect = None
 
 
-class TargetState3:
+class TargetState:
     """Latest 3D target, written by the camera loop, read by the server thread."""
 
     def __init__(self, x, y, z):
@@ -189,7 +189,7 @@ class TargetState3:
             return (*self._v, self._time)
 
 
-class HandSpeed3:
+class HandSpeed:
     """Like hand_position.HandSpeed, in 3D (x, y, z in mm)."""
 
     def __init__(self):

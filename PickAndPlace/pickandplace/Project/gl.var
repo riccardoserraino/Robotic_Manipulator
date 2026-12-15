@@ -1,4 +1,4 @@
-Dati_Array={Demo1|CercaCilindro,Demo1|CercaCilindro,Demo1|main,Demo1|main,Demo1|main,Demo1|LeggiVisione,}
+Dati_Array={Demo1|CercaCilindro,Demo1|CercaCilindro,Demo1|LeggiVisione,Demo1|main,Demo1|main,Demo1|main,}
 FORO_1={Demo1|Inizializza,Demo1|main,}
 FORO_2={Demo1|Inizializza,Demo1|main,}
 FORO_3={Demo1|Inizializza,Demo1|main,}
@@ -17,7 +17,7 @@ FORO_SU_5={Demo1|Inizializza,Demo1|main,}
 FORO_SU_5 = G={Demo1|Inizializza,}
 FORO_SU_6={Demo1|Inizializza,Demo1|main,}
 FORO_SU_6 = G={Demo1|Inizializza,}
-Gripper={Demo1|Inizializza,Demo1|main,Demo1|main,Demo1|main,test2|triangle,test2|triangle,Demo1|PresaInserimento,Demo1|PresaInserimento,triangle|triangle,triangle|triangle,}
+Gripper={Demo1|Inizializza,Demo1|main,Demo1|main,Demo1|main,test2|triangle,test2|triangle,Demo1|PresaInserimento,Demo1|PresaInserimento,}
 PRESA[1]={Demo1|test_arr,Demo1|test_arr,}
 PRESA_1={Demo1|Inizializza,Demo1|main,}
 PRESA_2={Demo1|Inizializza,Demo1|main,}
@@ -39,8 +39,8 @@ PRESA_SU_5={Demo1|Inizializza,Demo1|main,}
 PRESA_SU_5 = G={Demo1|Inizializza,}
 PRESA_SU_6={Demo1|Inizializza,Demo1|main,}
 PRESA_SU_6 = G={Demo1|Inizializza,}
-Safety1={test2|triangle,triangle|triangle,}
-Safety2={test2|triangle,triangle|triangle,}
+Safety1={test2|triangle,}
+Safety2={test2|triangle,}
 W_FORO_SU={Demo1|PresaInserimento,Demo1|main,}
 W_FORO_SU = G={Demo1|PresaInserimento,}, G={Demo1|PresaInserimento,}, G={Demo1|PresaInserimento,}, G={Demo1|PresaInserimento,}, G={Demo1|PresaInserimento,}, G={Demo1|PresaInserimento,}
 W_PRESA={Demo1|PresaInserimento,Demo1|main,}

@@ -1,1 +1,0 @@
-P:R_Angolo##G:Dati_Array.value[1]##G:Dati_Array##P:CONTINUA##

@@ -1,0 +1,1 @@
+P:N##P:K##P:I_IDX##G:Dati_Array.value[P:I_IDX.value]##G:Dati_Array##P:CONTINUA##P:N_PRESI##

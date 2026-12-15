@@ -13,4 +13,11 @@ __pycache__/
 walterai/
 
 # other
-HandJog_papi/
+README-1.md
+PickAndPlace/fake_cam_v4.py
+PickAndPlace/pickandplace_v1
+PickAndPlace/pickandplace_v2
+PickAndPlace/pickandplace_final
+PickAndPlace/working_pap_rot_presa
+PickAndPlace/working_pap_rot_tcp
+PickAndPlace/working_pap_22_10

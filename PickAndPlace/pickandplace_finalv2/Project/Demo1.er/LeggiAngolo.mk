@@ -1,0 +1,1 @@
+P:I_IDX##P:N##P:R_Angolo##G:Dati_Array.value[P:I_IDX.value]##G:Dati_Array##P:CONTINUA##
