@@ -1,0 +1,49 @@
+2={}
+3={}
+4={|GL|W_PRESA = G,}
+5={Demo1|N,}
+6={|GL|W_FORO = G,}
+7={}
+8={Demo1|N,}
+9={|GL|W_FORO = G,}
+10={}
+11={Demo1|N,}
+12={|GL|W_FORO = G,}
+13={}
+14={Demo1|N,}
+15={|GL|W_FORO = G,}
+16={}
+17={Demo1|N,}
+18={|GL|W_FORO = G,}
+19={}
+20={Demo1|N,}
+21={|GL|W_FORO = G,}
+22={}
+23={}
+24={|GL|W_PRESA_SU = G,}
+25={|GL|W_PRESA_SU,|GL|W_PRESA,Demo1|Z_APPROCCIO,}
+26={|GL|W_FORO_SU = G,}
+27={|GL|W_FORO_SU,|GL|W_FORO,Demo1|Z_APPROCCIO,}
+28={}
+29={|GL|W_PRESA_SU,}
+30={}
+31={|GL|W_PRESA,}
+32={}
+33={}
+34={|GL|Gripper,}
+35={}
+36={}
+37={|GL|W_PRESA_SU,}
+38={}
+39={|GL|W_FORO_SU,}
+40={}
+41={|GL|W_FORO,}
+42={}
+43={}
+44={|GL|Gripper,}
+45={}
+46={}
+47={|GL|W_FORO_SU,}
+48={}
+49={|GL|pose_home,}
+50={Demo1|N_PRESI,Demo1|N_PRESI,}

@@ -1,0 +1,15 @@
+Start:
+--Angle of slot N, measured in the same photo as the presence
+--Angle of slot N is in Dati_Array[2N] (positions 2,4,6,8,10,12)
+t_p.I_IDX.value = t_p.N.value + t_p.N.value
+t_p.R_Angolo.value = t_g.Dati_Array.value [ t_p.I_IDX.value ]
+--An angle outside -180..180 is not a real reading: stop
+IF t_p.R_Angolo.value > 180 THEN
+    SetRtInfo{msg="ANGLE OUT OF RANGE",eid=70003}
+    t_p.CONTINUA.value = 0
+ENDIF
+IF t_p.R_Angolo.value < -180 THEN
+    SetRtInfo{msg="ANGLE OUT OF RANGE",eid=70003}
+    t_p.CONTINUA.value = 0
+ENDIF
+End;

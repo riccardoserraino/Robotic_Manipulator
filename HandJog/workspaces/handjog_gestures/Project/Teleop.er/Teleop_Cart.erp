@@ -1,0 +1,203 @@
+Start:
+--ROBOT STEP. CALLed by Teleop_Gesti every cycle, never start it by hand.
+--Turns the MediaPipe command (copied in I_MOVE) into ONE robot step. Output I_MOVED = 1 if it moved.
+--Commands: 1..6 Cartesian step   11..14 wrist step J5 J6   9 10 gripper
+--Every step goes to an ABSOLUTE target. Blending RELATIVE C50: the robot starts joining the next
+--step at 50 percent of the current one. WaitFinish 30: the next step is sent at 30 percent, so the
+--queue never runs empty while the hand keeps the same gesture (smooth motion).
+--A refused step sends NOTHING: the robot finishes what is queued and stands still. No alarm.
+--I_LASTR = 1: the "refused" message is already on the pendant (shown once, reset by the next step).
+--1) CARTESIAN STEP. Candidate = TARGET + R_STEP on ONE axis. It is sent only if ALL checks pass:
+--a) BOX:   candidate x, y AND z inside the guard box (6 comparisons, one per wall)
+--b) WRIST: J5 at the candidate inside R_J5_MIN..R_J5_MAX (soft limit) and NOT inside
+-- -R_J5_SING..+R_J5_SING (wrist singularity: J5 = 0 aligns J4 and J6)
+--c) ELBOW: J3 at the candidate above R_J3_MIN (elbow singularity: upper arm and forearm aligned)
+--The joint angles at the candidate come from CPosToAPos = inverse kinematics, computed only,
+--NO motion. Joint checks are exact whatever the tool orientation, unlike the PC reach estimate
+--that assumes the tool pointing down. Reach, ellipsoid and table are checked on the PC.
+--I_JOK = 1 step allowed.  I_WHY = why it was refused: 1 box, 3 J5 (limit or singular), 4 J3 elbow
+IF t_p.I_MOVE.value >= 1 THEN
+    IF t_p.I_MOVE.value <= 6 THEN
+        --Coming from the wrist jog the target is old (orientation changed): read the real pose once
+        IF t_p.I_MODE.value == 2 THEN
+            WaitFinish{Percent=100}
+            GetCurCPos{P=t_g.TARGET}
+        ENDIF
+        t_p.I_MODE.value = 1
+        --Candidate R_X R_Y R_Z = current target, then the step on ONE axis
+        t_p.R_X.value = t_g.TARGET.x
+        t_p.R_Y.value = t_g.TARGET.y
+        t_p.R_Z.value = t_g.TARGET.z
+        IF t_p.I_MOVE.value == 1 THEN
+            t_p.R_Y.value = t_p.R_Y.value + t_p.R_STEP.value
+        ENDIF
+        IF t_p.I_MOVE.value == 2 THEN
+            t_p.R_Y.value = t_p.R_Y.value - t_p.R_STEP.value
+        ENDIF
+        IF t_p.I_MOVE.value == 3 THEN
+            t_p.R_X.value = t_p.R_X.value + t_p.R_STEP.value
+        ENDIF
+        IF t_p.I_MOVE.value == 4 THEN
+            t_p.R_X.value = t_p.R_X.value - t_p.R_STEP.value
+        ENDIF
+        IF t_p.I_MOVE.value == 5 THEN
+            t_p.R_Z.value = t_p.R_Z.value + t_p.R_STEP.value
+        ENDIF
+        IF t_p.I_MOVE.value == 6 THEN
+            t_p.R_Z.value = t_p.R_Z.value - t_p.R_STEP.value
+        ENDIF
+        --a) BOX. Start from "allowed", every wall that is crossed sets I_JOK = 0
+        t_p.I_JOK.value = 1
+        t_p.I_WHY.value = 1
+        IF t_p.R_X.value < t_p.R_BX_XMIN.value THEN
+            t_p.I_JOK.value = 0
+        ENDIF
+        IF t_p.R_X.value > t_p.R_BX_XMAX.value THEN
+            t_p.I_JOK.value = 0
+        ENDIF
+        IF t_p.R_Y.value < t_p.R_BX_YMIN.value THEN
+            t_p.I_JOK.value = 0
+        ENDIF
+        IF t_p.R_Y.value > t_p.R_BX_YMAX.value THEN
+            t_p.I_JOK.value = 0
+        ENDIF
+        IF t_p.R_Z.value < t_p.R_BX_ZMIN.value THEN
+            t_p.I_JOK.value = 0
+        ENDIF
+        IF t_p.R_Z.value > t_p.R_BX_ZMAX.value THEN
+            t_p.I_JOK.value = 0
+        ENDIF
+        --Joint angles at the candidate, only if the box passed (the point is then reachable).
+        --NEXT = TARGET (same orientation and configuration) with the new x y z.
+        IF t_p.I_JOK.value == 1 THEN
+            t_p.NEXT = t_g.TARGET
+            t_p.NEXT.x = t_p.R_X.value
+            t_p.NEXT.y = t_p.R_Y.value
+            t_p.NEXT.z = t_p.R_Z.value
+            CPosToAPos{OP=t_p.NEXT,Tool=t_g.TOOL0,Coor=t_s.World,TP=t_p.JTARGET}
+            --Copy into REAL variables: format() only accepts .value, not .a3 / .a5
+            t_p.R_J5N.value = t_p.JTARGET.a5
+            t_p.R_J3N.value = t_p.JTARGET.a3
+            --b) WRIST J5: soft limits, then the singular band around 0
+            t_p.I_WHY.value = 3
+            IF t_p.R_J5N.value > t_p.R_J5_MAX.value THEN
+                t_p.I_JOK.value = 0
+            ENDIF
+            IF t_p.R_J5N.value < t_p.R_J5_MIN.value THEN
+                t_p.I_JOK.value = 0
+            ENDIF
+            IF t_p.R_J5N.value < t_p.R_J5_SING.value THEN
+                IF t_p.R_J5N.value > t_p.R_J5_SNEG.value THEN
+                    t_p.I_JOK.value = 0
+                ENDIF
+            ENDIF
+            --c) ELBOW J3: checked on its own (NOT inside the J5 checks), only if b) passed,
+            --so I_WHY keeps the first reason found
+            IF t_p.I_JOK.value == 1 THEN
+                IF t_p.R_J3N.value < t_p.R_J3_MIN.value THEN
+                    t_p.I_JOK.value = 0
+                    t_p.I_WHY.value = 4
+                ENDIF
+            ENDIF
+        ENDIF
+        IF t_p.I_JOK.value == 1 THEN
+            --All checks passed: the candidate becomes the new target, straight-line step
+            t_g.TARGET.x = t_p.R_X.value
+            t_g.TARGET.y = t_p.R_Y.value
+            t_g.TARGET.z = t_p.R_Z.value
+            MovL{P=t_g.TARGET,V=t_s.V100,B="RELATIVE",C=t_s.C50}
+            WaitFinish{Percent=30}
+            t_p.I_MOVED.value = 1
+            t_p.I_LASTR.value = 0
+        ELSE
+            --Refused: TARGET unchanged, nothing sent. Message on the pendant once, with the reason
+            IF t_p.I_LASTR.value == 0 THEN
+                t_p.S_LOG.value = format ( "OUT OF BOX x%.0f y%.0f z%.0f" , t_p.R_X.value , t_p.R_Y.value , t_p.R_Z.value )
+                IF t_p.I_WHY.value == 3 THEN
+                    t_p.S_LOG.value = format ( "J5 LIMIT OR SINGULAR J5 %.0f" , t_p.R_J5N.value )
+                ENDIF
+                IF t_p.I_WHY.value == 4 THEN
+                    t_p.S_LOG.value = format ( "ELBOW STRETCHED J3 %.0f" , t_p.R_J3N.value )
+                ENDIF
+                SetRtInfo{msg=t_p.S_LOG.value,eid=70003}
+                t_p.I_LASTR.value = 1
+            ENDIF
+        ENDIF
+    ENDIF
+ENDIF
+--2) WRIST STEP. Add a few degrees to J5 or J6 of JTARGET (joint move), only inside the joint limits
+IF t_p.I_MOVE.value >= 11 THEN
+    t_p.R_J5D.value = 0.0
+    t_p.R_J6D.value = 0.0
+    IF t_p.I_MOVE.value == 11 THEN
+        t_p.R_J5D.value = t_p.R_J5_STEP.value
+    ENDIF
+    IF t_p.I_MOVE.value == 12 THEN
+        t_p.R_J5D.value = -t_p.R_J5_STEP.value
+    ENDIF
+    IF t_p.I_MOVE.value == 13 THEN
+        t_p.R_J6D.value = t_p.R_J6_STEP.value
+    ENDIF
+    IF t_p.I_MOVE.value == 14 THEN
+        t_p.R_J6D.value = -t_p.R_J6_STEP.value
+    ENDIF
+    --Coming from the Cartesian jog (or first time): JTARGET may hold a CPosToAPos result,
+    --read the REAL joint angles once
+    IF t_p.I_MODE.value < 2 THEN
+        WaitFinish{Percent=100}
+        GetCurAPos{P=t_p.JTARGET}
+    ENDIF
+    t_p.I_MODE.value = 2
+    --New angles, refused if outside the limits or inside the J5 singular band.
+    --J3 is not changed by a wrist step, so no elbow check is needed here.
+    t_p.R_J5N.value = t_p.JTARGET.a5 + t_p.R_J5D.value
+    t_p.R_J6N.value = t_p.JTARGET.a6 + t_p.R_J6D.value
+    t_p.I_JOK.value = 1
+    IF t_p.R_J5N.value > t_p.R_J5_MAX.value THEN
+        t_p.I_JOK.value = 0
+    ENDIF
+    IF t_p.R_J5N.value < t_p.R_J5_MIN.value THEN
+        t_p.I_JOK.value = 0
+    ENDIF
+    IF t_p.R_J5N.value < t_p.R_J5_SING.value THEN
+        IF t_p.R_J5N.value > t_p.R_J5_SNEG.value THEN
+            t_p.I_JOK.value = 0
+        ENDIF
+    ENDIF
+    IF t_p.R_J6N.value > t_p.R_J6_MAX.value THEN
+        t_p.I_JOK.value = 0
+    ENDIF
+    IF t_p.R_J6N.value < t_p.R_J6_MIN.value THEN
+        t_p.I_JOK.value = 0
+    ENDIF
+    IF t_p.I_JOK.value == 1 THEN
+        t_p.JTARGET.a5 = t_p.R_J5N.value
+        t_p.JTARGET.a6 = t_p.R_J6N.value
+        MovJ{P=t_p.JTARGET,V=t_s.V30,B="RELATIVE",C=t_s.C50}
+        WaitFinish{Percent=30}
+        t_p.I_MOVED.value = 1
+        t_p.I_LASTR.value = 0
+    ELSE
+        IF t_p.I_LASTR.value == 0 THEN
+            t_p.S_LOG.value = format ( "J LIMIT J5 %.0f J6 %.0f" , t_p.R_J5N.value , t_p.R_J6N.value )
+            SetRtInfo{msg=t_p.S_LOG.value,eid=70003}
+            t_p.I_LASTR.value = 1
+        ENDIF
+    ENDIF
+ENDIF
+--3) GRIPPER, only when the state really changes (SetDO and Wait stop the motion). I_GRIP 1 = open
+IF t_p.I_MOVE.value == 9 THEN
+    IF t_p.I_GRIP.value == 0 THEN
+        SetDO{IO=t_g.Gripper,Val=1}
+        t_p.I_GRIP.value = 1
+        Wait{T=300}
+    ENDIF
+ENDIF
+IF t_p.I_MOVE.value == 10 THEN
+    IF t_p.I_GRIP.value == 1 THEN
+        SetDO{IO=t_g.Gripper,Val=0}
+        t_p.I_GRIP.value = 0
+        Wait{T=300}
+    ENDIF
+ENDIF
+End;

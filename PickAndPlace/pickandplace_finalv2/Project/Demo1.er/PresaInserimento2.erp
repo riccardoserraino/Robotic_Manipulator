@@ -1,0 +1,38 @@
+Start:
+--Camera station -> rotation station: the poses are always the same, only the angle (LeggiAngolo) changes
+t_g.W_PRESA = t_g.STAZ_CAMERA
+t_g.W_FORO = t_g.STAZ_ROTAZIONE
+--Approach poses (same pose, z increased)
+t_g.W_PRESA_SU = t_g.W_PRESA
+t_g.W_PRESA_SU.z = t_g.W_PRESA.z + t_p.Z_APPROCCIO.value
+t_g.W_FORO_SU = t_g.W_FORO
+t_g.W_FORO_SU.z = t_g.W_FORO.z + t_p.Z_APPROCCIO.value
+--Go above cylinder (long move from home)
+MovJ{P=t_g.W_PRESA_SU}
+--Go slow downwards
+MovL{P=t_g.W_PRESA,V=t_s.V30}
+Wait{T=500}
+--Close gripper
+SetDO{IO=t_g.Gripper,Val=0}
+Wait{T=1000}
+--Lift the cylinder straight up
+MovL{P=t_g.W_PRESA_SU}
+--Above the rotation station (short move)
+MovL{P=t_g.W_FORO_SU}
+--Rotate last joint by the camera angle
+t_p.D_ROT.da6 = t_p.R_Angolo.value
+MovJRel{P=t_p.D_ROT}
+--Put the cylinder down already oriented (relative move keeps the rotation)
+MovLRel{P=t_p.D_DOWN,T="COORD",V=t_s.V30}
+Wait{T=500}
+--Release the cylinder
+SetDO{IO=t_g.Gripper,Val=1}
+Wait{T=500}
+--Go back up
+MovLRel{P=t_p.D_UP,T="COORD"}
+--Rotate the last joint back: gripper again as taught, above STAZ_ROTAZIONE
+t_p.D_ROT.da6 = -t_p.R_Angolo.value
+MovJRel{P=t_p.D_ROT}
+--Home position, the cylinder stays on the rotation station already oriented
+MovJ{P=t_g.pose_home}
+End;

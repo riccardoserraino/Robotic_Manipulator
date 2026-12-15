@@ -1,0 +1,29 @@
+Start:
+--PickAndPlace final v2: one recipe, one photo per cylinder
+--slot N -> camera station -> rotation station (turned by the angle) -> hole N
+--home, gripper open, open socket, load recipe CheckPresence
+CALL Inizializza
+--if =1 keep working
+WHILE t_p.CONTINUA.value == 1 DO
+    --photo: presenza1;angolo1;...;presenza6;angolo6 (12 values)
+    CALL LeggiVisione
+    IF t_p.CONTINUA.value == 1 THEN
+        --which slot (N = 0: tray empty, stop)
+        CALL CercaCilindro
+        IF t_p.N.value > 0 THEN
+            --angle of slot N
+            CALL LeggiAngolo
+            IF t_p.CONTINUA.value == 1 THEN
+                --slot N -> camera station, go home
+                CALL PresaInserimento1
+                --camera station -> rotation station, placed already rotated, go home
+                CALL PresaInserimento2
+                --rotation station -> hole N, go home
+                CALL PresaInserimento3
+            ENDIF
+        ENDIF
+    ENDIF
+ENDWHILE
+--close socket
+CALL Chiusura
+End;

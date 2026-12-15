@@ -1,0 +1,23 @@
+# local virtual environments (recreate them with setup.bat)
+*env/
+*.env/
+# Python cache
+__pycache__/
+*.pyc
+# logs written by the teleop scripts
+*.csv
+# editor settings (keep only the shared settings.json, which selects the walter venv)
+.vscode/*
+!.vscode/settings.json
+# virtual environment created by setup.bat
+walterai/
+
+# other
+README-1.md
+PickAndPlace/fake_cam_v4.py
+PickAndPlace/pickandplace_v1
+PickAndPlace/pickandplace_v2
+PickAndPlace/pickandplace_final
+PickAndPlace/working_pap_rot_presa
+PickAndPlace/working_pap_rot_tcp
+PickAndPlace/working_pap_22_10

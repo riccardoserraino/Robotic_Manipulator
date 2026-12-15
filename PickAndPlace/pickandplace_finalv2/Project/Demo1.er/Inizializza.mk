@@ -1,0 +1,1 @@
+P:N_PRESI##P:CONTINUA##P:D_DOWN##P:Z_APPROCCIO##P:D_UP##G:STAZ_CAMERA##G:STAZ_ROTAZIONE##G:pose_home##G:Gripper##P:I_StatoCom##P:Com_Visione##P:S_IP_Camera##P:I_Porta_Camera##P:I_StatoMess##P:S_RispostaVisione##P:I_StatoRisposta##

@@ -1,0 +1,48 @@
+Start:
+--TELEOP MAIN PROGRAM (HandJog v1). Load THIS program and press Start, after teleop_hands.py.
+--Two levels of safety:
+--PC (teleop_v1/safety_region.py): working region (box, ellipsoid, table, reach). Teleop_Comm
+--sends the real TCP position with every request, the PC answers stop near the border.
+--ROBOT (Teleop_Cart): guard box + joint checks with CPosToAPos before every Cartesian step:
+--J5 soft limits, wrist singularity (J5 near 0), elbow singularity (J3 below R_J3_MIN).
+--Teleop_Settings (CALL, once)        all the numbers to change: PC, steps, joint limits, box, J3
+--Teleop_Comm     (RUN, in parallel)  socket with the PC, writes the MediaPipe command in I_CMD
+--Teleop_Cart     (CALL, every cycle) checks and turns the command into ONE robot step
+--Command codes in P:I_CMD
+--1 left (+Y)  2 right (-Y)  3 forward (+X)  4 backward (-X)  5 up (+Z)  6 down (-Z)
+--7 stop  8 quit  9 open gripper  10 close gripper
+--11 J5 plus  12 J5 minus  13 J6 plus  14 J6 minus  0 nothing received (timeout)
+--1 SETTINGS
+CALL Teleop_Settings
+--2 START. Reset, go home, open the gripper
+--I_MODE 0 nothing yet, 1 Cartesian jog, 2 joint jog
+t_p.I_MODE.value = 0
+t_p.I_LASTR.value = 0
+t_p.I_CMD.value = 0
+t_p.I_CommState.value = 0
+t_p.TELEOP.value = 1
+t_p.I_GRIP.value = 1
+MovJ{P=t_g.pose_home}
+SetDO{IO=t_g.Gripper,Val=1}
+Wait{T=500}
+--The target starts from home, then the program only adds steps to it
+t_g.TARGET = t_g.pose_home
+--Start the communication program and wait until it is connected (1) or failed (-1)
+RUN Teleop_Comm
+WHILE t_p.I_CommState.value == 0 DO
+    Wait{T=50}
+ENDWHILE
+--3 MAIN LOOP, one command per cycle
+WHILE t_p.TELEOP.value == 1 DO
+    --Copy the shared command once, Teleop_Comm can change it at any moment
+    t_p.I_MOVE.value = t_p.I_CMD.value
+    t_p.I_MOVED.value = 0
+    CALL Teleop_Cart
+    --Nothing moved (stop, box wall, joint limit, singularity, timeout). Short pause
+    IF t_p.I_MOVED.value == 0 THEN
+        Wait{T=20}
+    ENDIF
+ENDWHILE
+--4 END. Teleop_Comm closes the socket by itself when TELEOP becomes 0
+MovJ{P=t_g.pose_home}
+End;

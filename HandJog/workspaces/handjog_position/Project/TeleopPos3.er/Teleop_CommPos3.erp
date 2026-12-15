@@ -1,0 +1,69 @@
+Start:
+--TELEOP POSITION v3 (XYZ) - COMMUNICATION PROGRAM.
+--Started in parallel by Teleop_Pos3 with RUN. Never load or start it by hand. No motion here.
+--Same as Teleop_CommPos2 with z added:
+--1) GetCurCPos reads the REAL position of the TCP
+--2) the robot sends "REQ;cx;cy;cz;nmov;pid#"
+--3) the PC answers "x;y;z;v;g;id" (mm, mm, mm, mm/s, gripper 0 open 1 closed 9 quit, id of the point)
+--4) TranStrToReal splits it into G:Pos3_Array (6 values). If they are 6, they are copied into
+--R_PX R_PY R_PZ R_PV R_PG R_PID and I_SEQ grows by one (ALWAYS the last write).
+--I_CommState  0 connecting, 1 connected, -1 connection error
+--g = 9: I_QUIT = 1 and TELEOP = 0, Teleop_Pos3 goes home.
+--I_MAXBAD missing or invalid answers in a row: TELEOP = 0, Teleop_Pos3 stops WITHOUT going home.
+SocketCreate{socketName=t_p.Com_PC,IP=t_p.S_PC_IP.value,Port=t_p.I_PC_PORT.value,Ret=t_p.I_SockRet}
+IF t_p.I_SockRet.value == 0 THEN
+    SetRtInfo{msg="TELEOP POS3 CONNECTED TO PC",eid=70003}
+    t_p.I_CommState.value = 1
+ELSE
+    SetRtInfo{msg="PC CONNECTION ERROR",eid=70002}
+    t_p.TELEOP.value = 0
+    t_p.I_CommState.value = -1
+ENDIF
+WHILE t_p.TELEOP.value == 1 DO
+    --Real TCP position. format() accepts only .value variables, so copy x y z first
+    GetCurCPos{P=t_p.CUR}
+    t_p.R_CX.value = t_p.CUR.x
+    t_p.R_CY.value = t_p.CUR.y
+    t_p.R_CZ.value = t_p.CUR.z
+    t_p.S_TX.value = format ( "REQ;%.1f;%.1f;%.1f;%d;%d#" , t_p.R_CX.value , t_p.R_CY.value , t_p.R_CZ.value , t_p.I_NMOV.value , t_p.I_PIDUSED.value )
+    --Ask for the latest point and wait up to 1 s for the answer
+    t_p.S_Rx.value = t_p.S_Empty.value
+    SocketResetBuf{socketName=t_p.Com_PC}
+    SocketSendStr{socketName=t_p.Com_PC,stringData=t_p.S_TX.value,Ret=t_p.I_SendRet}
+    SocketReadStr{socketName=t_p.Com_PC,StrValue=t_p.S_Rx,WTime=1000,Ret=t_p.I_ReadRet}
+    t_p.I_N.value = 0
+    IF t_p.I_ReadRet.value == 0 THEN
+        t_p.I_N.value = TranStrToReal ( t_p.S_Rx.value , ";" , t_g.Pos3_Array )
+    ENDIF
+    IF t_p.I_N.value == 6 THEN
+        t_p.I_NBAD.value = 0
+        t_p.R_PX.value = t_g.Pos3_Array.value [ 1 ]
+        t_p.R_PY.value = t_g.Pos3_Array.value [ 2 ]
+        t_p.R_PZ.value = t_g.Pos3_Array.value [ 3 ]
+        t_p.R_PV.value = t_g.Pos3_Array.value [ 4 ]
+        t_p.R_PG.value = t_g.Pos3_Array.value [ 5 ]
+        t_p.R_PID.value = t_g.Pos3_Array.value [ 6 ]
+        t_p.I_SEQ.value = t_p.I_SEQ.value + 1
+        IF t_p.R_PG.value > 8.0 THEN
+            t_p.I_QUIT.value = 1
+            t_p.TELEOP.value = 0
+        ENDIF
+    ELSE
+        t_p.I_NBAD.value = t_p.I_NBAD.value + 1
+        IF t_p.I_ReadRet.value == 0 THEN
+            SetRtInfo{msg="INVALID ANSWER",eid=70003}
+        ELSE
+            SetRtInfo{msg="TIMEOUT PC",eid=70003}
+        ENDIF
+        IF t_p.I_NBAD.value >= t_p.I_MAXBAD.value THEN
+            SetRtInfo{msg="PC LOST, TELEOP STOPPED",eid=70002}
+            t_p.TELEOP.value = 0
+        ENDIF
+        Wait{T=100}
+    ENDIF
+    Wait{T=40}
+ENDWHILE
+IF t_p.I_SockRet.value == 0 THEN
+    SocketClose{socketName=t_p.Com_PC,Ret=t_p.I_SockRet}
+ENDIF
+End;

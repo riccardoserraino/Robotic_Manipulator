@@ -1,0 +1,21 @@
+Start:
+--First full slot from 1 to 6 (N = 0 if none)
+--Presence of slot K is in Dati_Array[2K-1] (positions 1,3,5,7,9,11)
+t_p.N.value = 0
+FOR t_p.K.value = 1 , t_p.K.value <= 6 , t_p.K.value = t_p.K.value + 1 DO
+    t_p.I_IDX.value = t_p.K.value + t_p.K.value
+    t_p.I_IDX.value = t_p.I_IDX.value - 1
+    IF t_p.N.value == 0 THEN
+        IF t_g.Dati_Array.value [ t_p.I_IDX.value ]  == 1 THEN
+            t_p.N.value = t_p.K.value
+        ENDIF
+    ENDIF
+ENDFOR
+--empty tray: stop
+IF t_p.N.value == 0 THEN
+    t_p.CONTINUA.value = 0
+    IF t_p.N_PRESI.value == 0 THEN
+        SetRtInfo{msg="Nessun cilindro rilevato",eid=70003}
+    ENDIF
+ENDIF
+End;
