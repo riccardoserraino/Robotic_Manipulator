@@ -20,8 +20,7 @@ Robot side: workspace HandJog/workspaces/handjog_pos3, project TeleopPos3, load 
 press Start (AFTER this script). See HandJog/teleop_position/README.md.
 
 Keys:  Q / ESC quit (robot goes home)   R reset filters   S skeleton on/off
-       N / F calibrate near / far       Z lock / unlock Z (move only in XY)
-"""
+       N / F calibrate near / far       Z lock / unlock Z (move only in XY)"""
 
 import sys
 from pathlib import Path
@@ -79,6 +78,16 @@ def main():
     server.start()
     print(f"Z calibration: near {depth.near:.0f} px -> z{hd.Z_MIN_MM:.0f}, "
           f"far {depth.far:.0f} px -> z{hd.Z_MAX_MM:.0f}  (keys N / F to change)")
+    print("""
+==== HOW TO CALIBRATE Z (click the video window first, then press the keys) ====
+ 1. Palm FLAT to the camera, hand NEAR (~25 cm)  -> press N   (robot low)
+ 2. Palm FLAT to the camera, hand FAR  (~60 cm)  -> press F   (robot high)
+ Check: moving the hand near / far moves the white line on the Z gauge,
+        tilting the hand does NOT move it. Saved in z_calib.json.
+ Other keys: Z lock z, R reset filters, S skeleton, Q quit (robot home)
+================================================================================""")
+    if not depth.aspect_front:
+        print("Z calibration MISSING: press N and F (tilt check is OFF until then).")
 
     pub_x, pub_y, pub_z, pub_closed = home_x, home_y, home_z, False
     z_started = False                 # first z of the hand not yet taken
@@ -197,10 +206,13 @@ def main():
                 show_skeleton = not show_skeleton
             elif key == ord("n"):
                 depth.set_near()
-                print(f"Z calibration: NEAR = {depth.near:.0f} px (saved)")
+                print(f"Z calibration: NEAR = {depth.near:.0f} px (saved). "
+                      "Next: hand FAR, palm flat, press F")
             elif key == ord("f"):
                 depth.set_far()
-                print(f"Z calibration: FAR = {depth.far:.0f} px (saved)")
+                print(f"Z calibration: FAR = {depth.far:.0f} px (saved). Calibration done.")
+                if depth.far >= depth.near:
+                    print("  WARNING: FAR size >= NEAR size. Press N with the hand nearer to the camera.")
             elif key == ord("z"):
                 depth.locked = not depth.locked
                 print(f"Z {'LOCKED at %.1f' % pub_z if depth.locked else 'free'}")
