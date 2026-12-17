@@ -1,11 +1,12 @@
 """
 hand_depth.py - Z of the robot from the APPARENT SIZE of the hand (one camera, no extra hardware).
 
-The closer the hand is to the camera, the bigger it looks. The hand size in pixels is the mean
-of four palm segments (wrist-index knuckle, wrist-middle knuckle, wrist-pinky knuckle,
-index knuckle-pinky knuckle): palm bones do not bend, so pinching or moving the fingers does
-not change it. Distance from the camera is proportional to 1 / size, so the mapping to Z is
-linear in 1 / size between two calibrated sizes:
+The closer the hand is to the camera, the bigger it looks. The palm is measured with two
+segments whose bones do not bend (pinching or moving the fingers does not change them):
+    length L = wrist (0) - middle knuckle (9)
+    width  W = index knuckle (5) - pinky knuckle (17)
+Distance from the camera is proportional to 1 / size, so the mapping to Z is linear in
+1 / size between two calibrated sizes:
 
     SIZE_NEAR  size (px) with the hand NEAR the camera  -> Z_MIN_MM (robot low)
     SIZE_FAR   size (px) with the hand FAR from it      -> Z_MAX_MM (robot high)
@@ -13,17 +14,21 @@ linear in 1 / size between two calibrated sizes:
 Calibration in teleop_position3.py: hold the hand near the camera and press N, far and press F.
 The two values are saved in z_calib.json (next to this file) and loaded at the next start.
 
-HAND TURNED. Turning or tilting the palm also makes it look smaller, which would read as "farther"
-and move the robot up. A pure change of distance changes the SCALE of the palm but not its SHAPE;
-a rotation squeezes one direction only (foreshortening). So the shape tells them apart:
-    aspect = palm width (index knuckle - pinky knuckle) / palm length (wrist - middle knuckle)
-    turned around the vertical axis by an angle a -> width x cos(a)  -> aspect x cos(a)
-    tilted forward / back by an angle b           -> length x cos(b) -> aspect / cos(b)
-    facing = min(aspect / aspect_front, aspect_front / aspect)  ~ cos(angle)
-facing is the fraction of the palm area still turned to the camera (1 = palm flat to the camera).
-Below MIN_FACING the new size is ignored and z is HELD at its last value: the robot does not jump.
-aspect_front (your palm facing the camera) is measured when you press N or F and saved with the
-calibration. Until then the check is OFF (every hand has its own proportions).
+HAND TURNED / TILTED. Turning or tilting the palm also makes it look smaller, which would read as
+"farther" and move the robot up. A rotation squeezes ONE direction only (foreshortening):
+    aspect = W / L,  aspect_front = aspect with the palm facing the camera (set by N / F)
+    turned left / right by a -> W x cos(a), L unchanged -> aspect x cos(a)
+    tilted up / down by b    -> L x cos(b), W unchanged -> aspect / cos(b)
+1) COMPENSATION: the direction that is NOT squeezed still has its true length, so
+       size = max(L, W / aspect_front)
+   (W / aspect_front is the width expressed "as a length"). Facing the camera both are equal;
+   tilted, L shrinks and W / aspect_front takes over; turned, the opposite. Z no longer moves.
+2) HOLD beyond the limits: z is held at its last value when the aspect leaves the band
+       lo < aspect < hi
+   lo = aspect_front x MIN_FACING (turned left / right too much)
+   hi = aspect_front / MIN_FACING (tilted up / down too much)
+Until N or F is pressed aspect_front is unknown: size = L and the check is OFF.
+After changing to this version press N and F again (the size scale is not the old one).
 
 Used by teleop_position3.py together with hand_position.py (which is only imported, not changed).
 """
@@ -55,32 +60,17 @@ MIN_CUTOFF_Z = 0.7
 BETA_Z = 0.05
 Z_DEAD_MM = 3.0             # changes of Z smaller than this are ignored (no robot jitter)
 # Hand turned (see the top of this file): z is computed only if facing >= MIN_FACING.
-MIN_FACING = 0.80           # 0.80 = palm turned / tilted by less than ~37 deg (cos 37 = 0.8)
-ASPECT_SMOOTH = 0.3         # smoothing of the aspect saved by N / F (1 = none)
+MIN_FACING = 0.70           # hold z when turned / tilted beyond ~45 deg (cos 45 = 0.7)
 CALIB_FILE = Path(__file__).parent / "z_calib.json"
 # =========================================================================================
 
-PALM_SEGMENTS = ((0, 5), (0, 9), (0, 17), (5, 17))
 
-
-def palm_size(landmarks, width, height):
-    """Mean length in pixels of the four palm segments."""
-    total = 0.0
-    for a, b in PALM_SEGMENTS:
-        total += math.hypot((landmarks[a].x - landmarks[b].x) * width,
-                            (landmarks[a].y - landmarks[b].y) * height)
-    return total / len(PALM_SEGMENTS)
-
-
-def palm_aspect(landmarks, width, height):
-    """Palm width (index knuckle 5 - pinky knuckle 17) / palm length (wrist 0 - middle knuckle 9).
-
-    Independent of the distance from the camera (both lengths scale together), changed by rotation.
-    """
+def palm_dims(landmarks, width, height):
+    """(L, W) in pixels: L = wrist 0 - middle knuckle 9, W = index knuckle 5 - pinky knuckle 17."""
     def seg(a, b):
         return math.hypot((landmarks[a].x - landmarks[b].x) * width,
                           (landmarks[a].y - landmarks[b].y) * height)
-    return seg(5, 17) / max(seg(0, 9), 1e-6)
+    return seg(0, 9), seg(5, 17)
 
 
 class DepthZ:
@@ -88,49 +78,61 @@ class DepthZ:
 
     def __init__(self):
         self.near, self.far = SIZE_NEAR, SIZE_FAR
-        self.aspect_front = None    # palm aspect facing the camera, set by N / F (None = check off)
+        self.aspect_front = None    # W / L facing the camera, set by N / F (None = check off)
         self.load()
-        self.filter = hp.OneEuro(MIN_CUTOFF_Z, BETA_Z)
-        self.size = None            # filtered size, px
+        self.filter_l = hp.OneEuro(MIN_CUTOFF_Z, BETA_Z)
+        self.filter_w = hp.OneEuro(MIN_CUTOFF_Z, BETA_Z)
+        self.length = None          # filtered L, px
+        self.width = None           # filtered W, px
+        self.size = None            # compensated size, px
         self.z = None               # published z, mm (with dead band)
         self.z_cont = None          # z without dead band (for the speed estimate)
         self.locked = False         # Z frozen (key Z)
-        self.aspect = None          # smoothed palm aspect of the current frames
-        self.facing = 1.0           # fraction of the palm facing the camera (1 = flat to it)
-        self.turned = False         # True = hand turned, z held
+        self.aspect = None          # aspect of the filtered L, W (what N / F save)
+        self.aspect_raw = None      # aspect of this frame (what the hold check uses)
+        self.turned = False         # True = hand outside the band, z held
+        self.turn_reason = ""       # "turned" / "tilted"
 
     # ---- calibration ----
     def load(self):
         try:
             d = json.loads(CALIB_FILE.read_text())
             self.near, self.far = float(d["near"]), float(d["far"])
-            if "aspect_front" in d:
+            if d.get("aspect_front") is not None:
                 self.aspect_front = float(d["aspect_front"])
         except (OSError, ValueError, KeyError):
             pass
 
     def save(self):
         try:
-            CALIB_FILE.write_text(json.dumps({"near": self.near, "far": self.far,
-                                              "aspect_front": self.aspect_front}))
+            CALIB_FILE.write_text(json.dumps({
+                "near": self.near, "far": self.far, "aspect_front": self.aspect_front}))
         except OSError:
             pass
 
+    def _set_front(self):
+        """Palm facing the camera: aspect_front from the filtered L, W; size = L (W / af = L)."""
+        if self.length is None or self.aspect is None:
+            return None
+        self.aspect_front = self.aspect
+        self.size = self.length
+        return self.size
+
     def set_near(self):
         """N: hand at the nearest distance, palm FACING the camera (also sets aspect_front)."""
-        if self.size:
+        if self._set_front():
             self.near = self.size
-            if self.aspect:
-                self.aspect_front = self.aspect
             self.save()
 
     def set_far(self):
         """F: hand at the farthest distance, palm FACING the camera (also sets aspect_front)."""
-        if self.size:
+        if self._set_front():
             self.far = self.size
-            if self.aspect:
-                self.aspect_front = self.aspect
             self.save()
+
+    def band(self):
+        """(lo, hi): z is computed only if lo < aspect < hi."""
+        return self.aspect_front * MIN_FACING, self.aspect_front / MIN_FACING
 
     # ---- mapping ----
     def size_to_z(self, size):
@@ -145,18 +147,28 @@ class DepthZ:
 
     def update(self, landmarks, width, height, t):
         """New frame with a hand: returns the published z in mm."""
-        # 1) Is the palm facing the camera? If not, hold z and do not feed the size filter
-        a = palm_aspect(landmarks, width, height)
-        self.aspect = a if self.aspect is None else ASPECT_SMOOTH * a + (1.0 - ASPECT_SMOOTH) * self.aspect
+        l_raw, w_raw = palm_dims(landmarks, width, height)
+        a = w_raw / max(l_raw, 1e-6)
+        self.aspect_raw = a
+        # 1) Outside the band? Hold z and do not feed the filters. Decided on THIS frame (not
+        #    the filtered one): a late decision would let a few wrong sizes through
+        self.turned = False
         if self.aspect_front:
-            # decided on THIS frame (not the smoothed aspect): a late decision would let the
-            # smaller-looking palm through for a few frames and z would already jump
-            self.facing = min(a / self.aspect_front, self.aspect_front / a)
-        self.turned = self.facing < MIN_FACING
+            lo, hi = self.band()
+            if a <= lo:
+                self.turned, self.turn_reason = True, "turned"
+            elif a >= hi:
+                self.turned, self.turn_reason = True, "tilted"
         if self.turned and self.z is not None:
             return self.z
-        # 2) Palm facing the camera: size -> z as usual
-        self.size = self.filter(palm_size(landmarks, width, height), t)
+        # 2) Inside the band: compensated size -> z
+        self.length = self.filter_l(l_raw, t)
+        self.width = self.filter_w(w_raw, t)
+        self.aspect = self.width / max(self.length, 1e-6)
+        if self.aspect_front:
+            self.size = max(self.length, self.width / self.aspect_front)
+        else:
+            self.size = self.length
         z_new = self.size_to_z(self.size)
         self.z_cont = z_new
         if self.z is None:
@@ -166,7 +178,8 @@ class DepthZ:
         return self.z
 
     def reset_filter(self):
-        self.filter.reset()
+        self.filter_l.reset()
+        self.filter_w.reset()
         self.aspect = None
 
 
@@ -229,10 +242,14 @@ def draw_z_gauge(frame, rect, z_hand, z_robot, depth):
         col = hp.YELLOW if depth.locked else hp.WHITE
         cv2.line(frame, (gx - 6, zy(z_hand)), (gx + 18, zy(z_hand)), col, 2)
     if depth.size:
+        if depth.aspect_front and depth.aspect_raw:
+            lo, hi = depth.band()
+            check = f"  aspect {depth.aspect_raw:.2f} [{lo:.2f}..{hi:.2f}]"
+        else:
+            check = "  turn check OFF: press N / F"
         cv2.putText(frame, f"size {depth.size:.0f}px  near {depth.near:.0f} far {depth.far:.0f}"
-                    + (f"  facing {depth.facing:.2f}" if depth.aspect_front else "  turn check OFF: press N / F")
-                    + ("  Z LOCKED" if depth.locked else ""),
+                    + check + ("  Z LOCKED" if depth.locked else ""),
                     (rect[0], y1 + 30), f, 0.45, hp.YELLOW if depth.locked else hp.GREY, 1)
     if depth.turned:
-        cv2.putText(frame, "HAND TURNED: z held, face the palm to the camera",
+        cv2.putText(frame, f"HAND {depth.turn_reason.upper()}: z held, face the palm to the camera",
                     (rect[0], y1 + 50), f, 0.5, hp.YELLOW, 2)
